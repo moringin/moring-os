@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <linearGradient id="md" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#181b22"/><stop offset="100%" stop-color="#0b0d11"/></linearGradient>
+    <radialGradient id="mdg" cx="80%" cy="15%" r="48%"><stop offset="0%" stop-color="#3b82f6" stop-opacity="0.16"/><stop offset="100%" stop-color="#0b0d11" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#md)"/>
+  <rect width="1920" height="1080" fill="url(#mdg)"/>
+</svg>

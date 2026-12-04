@@ -1,8 +1,8 @@
 [General]
-ColorScheme=BreezeDark
+ColorScheme=MoringSilkDark
 AccentColor=139,92,246
 
 [KDE]
-LookAndFeelPackage=org.kde.breezedark.desktop
+LookAndFeelPackage=in.moring.silk.dark
 SingleClick=false
 AnimationDurationFactor=1

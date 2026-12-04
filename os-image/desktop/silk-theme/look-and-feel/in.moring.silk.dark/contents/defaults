@@ -1,0 +1,12 @@
+[kdeglobals][General]
+ColorScheme=MoringSilkDark
+AccentColor=139,92,246
+
+[kdeglobals][Icons]
+Theme=breeze-dark
+
+[plasmarc][Theme]
+name=breeze-dark
+
+[Wallpaper]
+Image=MoringSilkDark

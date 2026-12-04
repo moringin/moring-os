@@ -1,0 +1,12 @@
+[kdeglobals][General]
+ColorScheme=MoringSilkLight
+AccentColor=124,58,237
+
+[kdeglobals][Icons]
+Theme=breeze
+
+[plasmarc][Theme]
+name=breeze-light
+
+[Wallpaper]
+Image=MoringSilkLight

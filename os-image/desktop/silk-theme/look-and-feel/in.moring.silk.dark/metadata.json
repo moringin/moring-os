@@ -1,0 +1,11 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Authors": [{ "Name": "moring.in" }],
+    "Description": "Official Silk Dark theme with Floating Dock & Top Status Bar",
+    "Id": "in.moring.silk.dark",
+    "License": "GPLv3",
+    "Name": "moring.in Official Silk (Dark)",
+    "Website": "https://moring.in"
+  }
+}

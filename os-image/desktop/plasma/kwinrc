@@ -1,6 +1,10 @@
 [Compositing]
 AnimationSpeed=3
 
+[Desktops]
+Number=3
+Rows=1
+
 [Plugins]
 blurEnabled=true
 contrastEnabled=true
@@ -9,12 +13,21 @@ magiclampEnabled=true
 scaleEnabled=false
 slideEnabled=true
 translucencyEnabled=true
+wobblywindowsEnabled=false
 
 [Effect-blur]
-BlurStrength=10
+BlurStrength=11
 NoiseStrength=2
 
 [Effect-glide]
-Duration=220
-InRotationAngle=8
-OutRotationAngle=8
+Duration=210
+InRotationAngle=6
+OutRotationAngle=6
+
+[Effect-magiclamp]
+AnimationDuration=240
+
+[Windows]
+BorderlessMaximizedWindows=false
+ElectricBorderMaximize=true
+ElectricBorderTiling=true

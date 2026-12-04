@@ -1,0 +1,11 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Authors": [{ "Name": "moring.in" }],
+    "Description": "Minimal Clean Dark theme with Unified Bottom Bar",
+    "Id": "in.moring.minimal.dark",
+    "License": "GPLv3",
+    "Name": "moring.in Minimal (Dark)",
+    "Website": "https://moring.in"
+  }
+}

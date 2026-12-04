@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PRESET="${1:-}"
+
+case "$PRESET" in
+  silk-dark)
+    plasma-apply-lookandfeel -a in.moring.silk.dark --resetLayout
+    plasma-apply-colorscheme MoringSilkDark
+    echo "Applied: moring.in Official Silk (Dark)"
+    ;;
+  silk-light)
+    plasma-apply-lookandfeel -a in.moring.silk.light --resetLayout
+    plasma-apply-colorscheme MoringSilkLight
+    echo "Applied: moring.in Official Silk (Light)"
+    ;;
+  minimal-dark)
+    plasma-apply-lookandfeel -a in.moring.minimal.dark --resetLayout
+    plasma-apply-colorscheme MoringMinimalDark
+    echo "Applied: moring.in Minimal (Dark)"
+    ;;
+  minimal-light)
+    plasma-apply-lookandfeel -a in.moring.minimal.light --resetLayout
+    plasma-apply-colorscheme MoringMinimalLight
+    echo "Applied: moring.in Minimal (Light)"
+    ;;
+  *)
+    echo "Usage: moring-theme <silk-dark | silk-light | minimal-dark | minimal-light>"
+    exit 1
+    ;;
+esac

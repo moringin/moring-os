@@ -1,0 +1,12 @@
+[kdeglobals][General]
+ColorScheme=MoringMinimalLight
+AccentColor=37,99,235
+
+[kdeglobals][Icons]
+Theme=breeze
+
+[plasmarc][Theme]
+name=breeze-light
+
+[Wallpaper]
+Image=MoringMinimalLight

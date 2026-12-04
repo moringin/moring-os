@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=moring.in Silk
+Description=Animated Silk boot splash for moring.in OS
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/moring-silk
+ScriptFile=/usr/share/plymouth/themes/moring-silk/moring-silk.script
