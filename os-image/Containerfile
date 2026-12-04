@@ -6,6 +6,7 @@ LABEL org.opencontainers.image.description="Immutable, zero-bloat custom Wayland
 
 RUN dnf -y install --setopt=install_weak_deps=False \
     mesa-dri-drivers mesa-vulkan-drivers vulkan-loader \
+    xorg-x11-server-Xwayland \
     pipewire pipewire-pulseaudio wireplumber \
     NetworkManager NetworkManager-wifi bluez firewalld \
     zram-generator flatpak polkit seatd greetd labwc foot \
@@ -16,7 +17,9 @@ RUN dnf -y install --setopt=install_weak_deps=False \
     plymouth plymouth-plugin-script curl jq \
     && dnf clean all
 
-RUN printf 'NAME="moring.in OS"\nVERSION="1.0 (Silk Edition)"\nID=moringos\nID_LIKE=fedora\nVERSION_ID=1.0\nPRETTY_NAME="moring.in OS 1.0 (Silk Edition)"\nANSI_COLOR="38;2;138;43;226"\nHOME_URL="https://moring.in"\nSUPPORT_URL="https://moring.in"\n' > /usr/lib/os-release
+RUN printf 'NAME="moring.in OS"\nVERSION="1.0 (Silk Edition)"\nID=moringos\nID_LIKE=fedora\nVERSION_ID=1.0\nPRETTY_NAME="moring.in OS 1.0 (Silk Edition)"\nANSI_COLOR="38;2;138;43;226"\nHOME_URL="https://moring.in"\nSUPPORT_URL="https://moring.in"\n' > /usr/lib/os-release \
+    && echo "moring-os" > /etc/hostname \
+    && printf 'kernel.printk = 3 3 3 3\n' > /usr/lib/sysctl.d/99-moring-quiet.conf
 
 COPY branding/theme-tokens.json /usr/share/moring/theme-tokens.json
 COPY os-image/desktop/moring-session /usr/bin/moring-session
@@ -30,11 +33,13 @@ COPY os-image/storage-policy/moring-storage-env.sh /etc/profile.d/moring-storage
 COPY os-image/systemd/moring-ota-check.service /usr/lib/systemd/system/moring-ota-check.service
 COPY os-image/systemd/moring-ota-check.timer /usr/lib/systemd/system/moring-ota-check.timer
 
-RUN chmod 755 /usr/bin/moring-session /etc/profile.d/moring-storage-env.sh \
+RUN chmod 755 /usr/bin/moring-session /usr/share/moring/labwc/autostart /etc/profile.d/moring-storage-env.sh \
     && mkdir -p /var/moring-apps \
     && chmod 1777 /var/moring-apps
 
-RUN systemctl enable NetworkManager firewalld bluetooth greetd moring-ota-check.timer \
+RUN systemctl set-default graphical.target \
+    && (systemctl disable getty@tty1.service || true) \
+    && systemctl enable NetworkManager firewalld bluetooth greetd moring-ota-check.timer \
     && systemctl mask bootc-fetch-apply-updates.timer
 
 RUN bootc container lint
