@@ -1,0 +1,8 @@
+[General]
+ColorScheme=BreezeDark
+AccentColor=139,92,246
+
+[KDE]
+LookAndFeelPackage=org.kde.breezedark.desktop
+SingleClick=false
+AnimationDurationFactor=1

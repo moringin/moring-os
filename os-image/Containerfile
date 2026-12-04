@@ -2,18 +2,23 @@ FROM quay.io/fedora/fedora-bootc:44
 
 LABEL org.opencontainers.image.title="moring.in OS"
 LABEL org.opencontainers.image.vendor="moring.in"
-LABEL org.opencontainers.image.description="Immutable, zero-bloat custom Wayland OS by moring.in"
+LABEL org.opencontainers.image.description="Immutable, customizable KDE Plasma 6 Wayland OS by moring.in"
 
-RUN dnf -y install --setopt=install_weak_deps=False \
+RUN dnf -y install \
     mesa-dri-drivers mesa-vulkan-drivers vulkan-loader \
     xorg-x11-server-Xwayland \
     pipewire pipewire-pulseaudio wireplumber \
     NetworkManager NetworkManager-wifi bluez firewalld \
-    zram-generator flatpak polkit seatd greetd labwc foot \
-    waybar wofi mako swaybg thunar pavucontrol \
-    dejavu-sans-fonts adwaita-icon-theme \
-    wl-clipboard grim slurp wlr-randr \
-    xdg-desktop-portal-wlr xdg-desktop-portal-gtk \
+    zram-generator flatpak polkit \
+    plasma-desktop plasma-workspace kwin \
+    sddm sddm-wayland-plasma sddm-breeze \
+    plasma-nm plasma-pa bluedevil powerdevil kscreen polkit-kde \
+    dolphin konsole kate spectacle plasma-systemmonitor \
+    kde-connect kde-gtk-config breeze-gtk breeze-icon-theme \
+    xdg-desktop-portal-kde xdg-desktop-portal-gtk \
+    plasma-discover plasma-discover-flatpak \
+    chromium \
+    dejavu-sans-fonts adwaita-icon-theme wl-clipboard \
     plymouth plymouth-plugin-script curl jq \
     && dnf clean all
 
@@ -22,24 +27,20 @@ RUN printf 'NAME="moring.in OS"\nVERSION="1.0 (Silk Edition)"\nID=moringos\nID_L
     && printf 'kernel.printk = 3 3 3 3\n' > /usr/lib/sysctl.d/99-moring-quiet.conf
 
 COPY branding/theme-tokens.json /usr/share/moring/theme-tokens.json
-COPY os-image/desktop/moring-session /usr/bin/moring-session
-COPY os-image/desktop/greetd/config.toml /etc/greetd/config.toml
-COPY os-image/desktop/labwc /usr/share/moring/labwc
-COPY os-image/desktop/waybar /usr/share/moring/waybar
-COPY os-image/desktop/wofi /usr/share/moring/wofi
-COPY os-image/desktop/mako /usr/share/moring/mako
+COPY os-image/desktop/plasma/10-moring-autologin.conf /etc/sddm.conf.d/10-moring-autologin.conf
+COPY os-image/desktop/plasma/kwinrc /etc/xdg/kwinrc
+COPY os-image/desktop/plasma/kdeglobals /etc/xdg/kdeglobals
 COPY os-image/storage-policy/99-moring-hide-sysroot.rules /usr/lib/udev/rules.d/99-moring-hide-sysroot.rules
 COPY os-image/storage-policy/moring-storage-env.sh /etc/profile.d/moring-storage-env.sh
 COPY os-image/systemd/moring-ota-check.service /usr/lib/systemd/system/moring-ota-check.service
 COPY os-image/systemd/moring-ota-check.timer /usr/lib/systemd/system/moring-ota-check.timer
 
-RUN chmod 755 /usr/bin/moring-session /usr/share/moring/labwc/autostart /etc/profile.d/moring-storage-env.sh \
+RUN chmod 755 /etc/profile.d/moring-storage-env.sh \
     && mkdir -p /var/moring-apps \
     && chmod 1777 /var/moring-apps
 
 RUN systemctl set-default graphical.target \
-    && (systemctl disable getty@tty1.service || true) \
-    && systemctl enable NetworkManager firewalld bluetooth greetd moring-ota-check.timer \
+    && systemctl enable NetworkManager firewalld bluetooth sddm moring-ota-check.timer \
     && systemctl mask bootc-fetch-apply-updates.timer
 
 RUN bootc container lint
