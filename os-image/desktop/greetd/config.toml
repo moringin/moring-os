@@ -7,4 +7,4 @@ user = "moring"
 
 [default_session]
 command = "agreety --cmd /usr/bin/moring-session"
-user = "greeter"
+user = "greetd"
