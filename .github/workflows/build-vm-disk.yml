@@ -14,6 +14,14 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
+      - name: Ensure Podman is installed
+        run: |
+          if ! command -v podman >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y podman
+          fi
+          podman --version
+
       - name: Free up runner disk space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
@@ -24,16 +32,19 @@ jobs:
           REPO_LC=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
           IMAGE="ghcr.io/${REPO_LC}:latest"
           mkdir -p output
-          AUTH=$(printf "%s:%s" "${{ github.actor }}" "${{ secrets.GITHUB_TOKEN }}" | base64 -w0)
-          printf '{"auths":{"ghcr.io":{"auth":"%s"}}}\n' "$AUTH" > auth.json
-          sudo docker run --rm --privileged --security-opt label=type:unconfined_t \
-            -e REGISTRY_AUTH_FILE=/root/.config/containers/auth.json \
-            -v "$(pwd)/auth.json:/root/.config/containers/auth.json:ro" \
+
+          echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
+          sudo podman pull "$IMAGE"
+
+          sudo podman run --rm --privileged --pull=newer \
+            --security-opt label=disable \
             -v "$(pwd)/os-image/vm-config.toml:/config.toml:ro" \
             -v "$(pwd)/output:/output" \
+            -v /var/lib/containers/storage:/var/lib/containers/storage \
             quay.io/centos-bootc/bootc-image-builder:latest \
-            --type vmdk --rootfs ext4 "$IMAGE"
-          rm -f auth.json
+            --type vmdk --rootfs ext4 --local "$IMAGE"
+
+          sudo chmod -R a+rX output
           ls -lh output/vmdk/
 
       - name: Upload VirtualBox Disk Artifact
