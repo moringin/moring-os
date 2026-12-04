@@ -1,0 +1,41 @@
+FROM quay.io/fedora/fedora-bootc:44
+
+LABEL org.opencontainers.image.title="moring.in OS Base"
+LABEL org.opencontainers.image.vendor="moring.in"
+LABEL org.opencontainers.image.description="Frozen base layer for moring.in OS (KDE Plasma 6, Glass UI engine, Inter fonts, Plymouth)"
+
+RUN dnf -y install \
+    mesa-dri-drivers mesa-vulkan-drivers vulkan-loader \
+    xorg-x11-server-Xwayland \
+    pipewire pipewire-pulseaudio wireplumber \
+    NetworkManager NetworkManager-wifi bluez firewalld \
+    zram-generator flatpak polkit \
+    plasma-desktop plasma-workspace kwin \
+    sddm sddm-wayland-plasma sddm-breeze \
+    plasma-nm plasma-pa bluedevil powerdevil kscreen polkit-kde \
+    dolphin konsole kate spectacle plasma-systemmonitor \
+    kde-connect kde-gtk-config breeze-gtk breeze-icon-theme \
+    xdg-desktop-portal-kde xdg-desktop-portal-gtk \
+    plasma-discover plasma-discover-flatpak \
+    chromium \
+    dejavu-sans-fonts adwaita-icon-theme wl-clipboard \
+    plymouth plymouth-plugin-script librsvg2-tools curl jq \
+    && dnf -y install --skip-unavailable \
+    papirus-icon-theme rsms-inter-fonts kvantum python3-pyqt6 \
+    && dnf clean all
+
+# Bake animated moring.in Plymouth splash into base initramfs
+COPY os-image/boot/plymouth/moring-silk.plymouth /usr/share/plymouth/themes/moring-silk/moring-silk.plymouth
+COPY os-image/boot/plymouth/moring-silk.script /usr/share/plymouth/themes/moring-silk/moring-silk.script
+COPY os-image/boot/plymouth/assets /tmp/moring-plymouth-svg
+
+RUN rsvg-convert -w 128 -h 128 /tmp/moring-plymouth-svg/logo-mark.svg -o /usr/share/plymouth/themes/moring-silk/logo-mark.png \
+    && rsvg-convert -w 360 -h 360 /tmp/moring-plymouth-svg/glow.svg -o /usr/share/plymouth/themes/moring-silk/glow.png \
+    && rsvg-convert -w 260 -h 44 /tmp/moring-plymouth-svg/wordmark.svg -o /usr/share/plymouth/themes/moring-silk/wordmark.png \
+    && rsvg-convert -w 220 -h 5 /tmp/moring-plymouth-svg/bar-bg.svg -o /usr/share/plymouth/themes/moring-silk/bar-bg.png \
+    && rsvg-convert -w 220 -h 5 /tmp/moring-plymouth-svg/bar-fg.svg -o /usr/share/plymouth/themes/moring-silk/bar-fg.png \
+    && rm -rf /tmp/moring-plymouth-svg \
+    && plymouth-set-default-theme moring-silk \
+    && KVER="$(ls -1 /usr/lib/modules | head -n 1)" \
+    && dracut --no-hostonly --kver "$KVER" --reproducible -v --add ostree --add plymouth -f "/usr/lib/modules/$KVER/initramfs.img" \
+    && rm -rf /tmp/* /var/tmp/*
