@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Gemini
+Comment=Google Gemini AI Assistant for moring.in OS
+Exec=chromium-browser --app=https://gemini.google.com --class=moring-gemini
+Icon=/usr/share/icons/hicolor/scalable/apps/moring-gemini.svg
+Terminal=false
+Type=Application
+Categories=Network;Utility;
+StartupWMClass=moring-gemini

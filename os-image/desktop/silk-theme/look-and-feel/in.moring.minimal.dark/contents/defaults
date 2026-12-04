@@ -3,10 +3,10 @@ ColorScheme=MoringMinimalDark
 AccentColor=59,130,246
 
 [kdeglobals][Icons]
-Theme=breeze-dark
+Theme=Papirus-Dark
 
 [plasmarc][Theme]
-name=breeze-dark
+name=MoringGlass
 
 [Wallpaper]
 Image=MoringMinimalDark

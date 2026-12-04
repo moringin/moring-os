@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="64" viewBox="0 0 128 64">
+  <defs>
+    <clipPath id="c-tl"><rect x="0" y="0" width="14" height="14"/></clipPath>
+    <clipPath id="c-t"><rect x="14" y="0" width="20" height="14"/></clipPath>
+    <clipPath id="c-tr"><rect x="34" y="0" width="14" height="14"/></clipPath>
+    <clipPath id="c-l"><rect x="0" y="14" width="14" height="20"/></clipPath>
+    <clipPath id="c-c"><rect x="14" y="14" width="20" height="20"/></clipPath>
+    <clipPath id="c-r"><rect x="34" y="14" width="14" height="20"/></clipPath>
+    <clipPath id="c-bl"><rect x="0" y="34" width="14" height="14"/></clipPath>
+    <clipPath id="c-b"><rect x="14" y="34" width="20" height="14"/></clipPath>
+    <clipPath id="c-br"><rect x="34" y="34" width="14" height="14"/></clipPath>
+    <clipPath id="m-tl"><rect x="64" y="0" width="14" height="14"/></clipPath>
+    <clipPath id="m-t"><rect x="78" y="0" width="20" height="14"/></clipPath>
+    <clipPath id="m-tr"><rect x="98" y="0" width="14" height="14"/></clipPath>
+    <clipPath id="m-l"><rect x="64" y="14" width="14" height="20"/></clipPath>
+    <clipPath id="m-c"><rect x="78" y="14" width="20" height="20"/></clipPath>
+    <clipPath id="m-r"><rect x="98" y="14" width="14" height="20"/></clipPath>
+    <clipPath id="m-bl"><rect x="64" y="34" width="14" height="14"/></clipPath>
+    <clipPath id="m-b"><rect x="78" y="34" width="20" height="14"/></clipPath>
+    <clipPath id="m-br"><rect x="98" y="34" width="14" height="14"/></clipPath>
+  </defs>
+
+  <g id="topleft" clip-path="url(#c-tl)"><rect x="0.5" y="0.5" width="47" height="47" rx="13" fill="#0f0e18" fill-opacity="0.74" stroke="#8b5cf6" stroke-opacity="0.34" stroke-width="1"/></g>
+  <g id="top" clip-path="url(#c-t)"><rect x="0.5" y="0.5" width="47" height="47" rx="13" fill="#0f0e18" fill-opacity="0.74" stroke="#8b5cf6" stroke-opacity="0.34" stroke-width="1"/></g>
+  <g id="topright" clip-path="url(#c-tr)"><rect x="0.5" y="0.5" width="47" height="47" rx="13" fill="#0f0e18" fill-opacity="0.74" stroke="#8b5cf6" stroke-opacity="0.34" stroke-width="1"/></g>
+  <g id="left" clip-path="url(#c-l)"><rect x="0.5" y="0.5" width="47" height="47" rx="13" fill="#0f0e18" fill-opacity="0.74" stroke="#8b5cf6" stroke-opacity="0.34" stroke-width="1"/></g>
+  <g id="center" clip-path="url(#c-c)"><rect x="0.5" y="0.5" width="47" height="47" rx="13" fill="#0f0e18" fill-opacity="0.74"/></g>
+  <g id="right" clip-path="url(#c-r)"><rect x="0.5" y="0.5" width="47" height="47" rx="13" fill="#0f0e18" fill-opacity="0.74" stroke="#8b5cf6" stroke-opacity="0.34" stroke-width="1"/></g>
+  <g id="bottomleft" clip-path="url(#c-bl)"><rect x="0.5" y="0.5" width="47" height="47" rx="13" fill="#0f0e18" fill-opacity="0.74" stroke="#8b5cf6" stroke-opacity="0.34" stroke-width="1"/></g>
+  <g id="bottom" clip-path="url(#c-b)"><rect x="0.5" y="0.5" width="47" height="47" rx="13" fill="#0f0e18" fill-opacity="0.74" stroke="#8b5cf6" stroke-opacity="0.34" stroke-width="1"/></g>
+  <g id="bottomright" clip-path="url(#c-br)"><rect x="0.5" y="0.5" width="47" height="47" rx="13" fill="#0f0e18" fill-opacity="0.74" stroke="#8b5cf6" stroke-opacity="0.34" stroke-width="1"/></g>
+
+  <g id="mask-topleft" clip-path="url(#m-tl)"><rect x="64" y="0" width="48" height="48" rx="13" fill="#000"/></g>
+  <g id="mask-top" clip-path="url(#m-t)"><rect x="64" y="0" width="48" height="48" rx="13" fill="#000"/></g>
+  <g id="mask-topright" clip-path="url(#m-tr)"><rect x="64" y="0" width="48" height="48" rx="13" fill="#000"/></g>
+  <g id="mask-left" clip-path="url(#m-l)"><rect x="64" y="0" width="48" height="48" rx="13" fill="#000"/></g>
+  <g id="mask-center" clip-path="url(#m-c)"><rect x="64" y="0" width="48" height="48" rx="13" fill="#000"/></g>
+  <g id="mask-right" clip-path="url(#m-r)"><rect x="64" y="0" width="48" height="48" rx="13" fill="#000"/></g>
+  <g id="mask-bottomleft" clip-path="url(#m-bl)"><rect x="64" y="0" width="48" height="48" rx="13" fill="#000"/></g>
+  <g id="mask-bottom" clip-path="url(#m-b)"><rect x="64" y="0" width="48" height="48" rx="13" fill="#000"/></g>
+  <g id="mask-bottomright" clip-path="url(#m-br)"><rect x="64" y="0" width="48" height="48" rx="13" fill="#000"/></g>
+
+  <rect id="hint-stretch-borders" x="0" y="56" width="1" height="1" fill="#ff00ff"/>
+  <rect id="hint-top-margin" x="22" y="0" width="4" height="5" fill="#ff00ff"/>
+  <rect id="hint-bottom-margin" x="22" y="43" width="4" height="5" fill="#ff00ff"/>
+  <rect id="hint-left-margin" x="0" y="22" width="8" height="4" fill="#ff00ff"/>
+  <rect id="hint-right-margin" x="40" y="22" width="8" height="4" fill="#ff00ff"/>
+</svg>

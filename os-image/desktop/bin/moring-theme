@@ -6,22 +6,34 @@ PRESET="${1:-}"
 case "$PRESET" in
   silk-dark)
     plasma-apply-lookandfeel -a in.moring.silk.dark --resetLayout
-    plasma-apply-colorscheme MoringSilkDark
-    echo "Applied: moring.in Official Silk (Dark)"
+    plasma-apply-colorscheme MoringSilkDark || true
+    plasma-apply-desktoptheme MoringGlass || true
+    kwriteconfig6 --file kdeglobals --group Icons --key Theme Papirus-Dark || true
+    qdbus6 org.kde.KWin /KWin reconfigure || true
+    echo "Applied: moring.in Official Silk Glass (Dark)"
     ;;
   silk-light)
     plasma-apply-lookandfeel -a in.moring.silk.light --resetLayout
-    plasma-apply-colorscheme MoringSilkLight
+    plasma-apply-colorscheme MoringSilkLight || true
+    plasma-apply-desktoptheme breeze-light || true
+    kwriteconfig6 --file kdeglobals --group Icons --key Theme Papirus-Light || true
+    qdbus6 org.kde.KWin /KWin reconfigure || true
     echo "Applied: moring.in Official Silk (Light)"
     ;;
   minimal-dark)
     plasma-apply-lookandfeel -a in.moring.minimal.dark --resetLayout
-    plasma-apply-colorscheme MoringMinimalDark
-    echo "Applied: moring.in Minimal (Dark)"
+    plasma-apply-colorscheme MoringMinimalDark || true
+    plasma-apply-desktoptheme MoringGlass || true
+    kwriteconfig6 --file kdeglobals --group Icons --key Theme Papirus-Dark || true
+    qdbus6 org.kde.KWin /KWin reconfigure || true
+    echo "Applied: moring.in Minimal Glass (Dark)"
     ;;
   minimal-light)
     plasma-apply-lookandfeel -a in.moring.minimal.light --resetLayout
-    plasma-apply-colorscheme MoringMinimalLight
+    plasma-apply-colorscheme MoringMinimalLight || true
+    plasma-apply-desktoptheme breeze-light || true
+    kwriteconfig6 --file kdeglobals --group Icons --key Theme Papirus-Light || true
+    qdbus6 org.kde.KWin /KWin reconfigure || true
     echo "Applied: moring.in Minimal (Light)"
     ;;
   *)

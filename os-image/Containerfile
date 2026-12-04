@@ -22,7 +22,6 @@ RUN dnf -y install \
     plymouth plymouth-plugin-script librsvg2-tools curl jq \
     && dnf clean all
 
-# --- OS Branding & Kernel Quiet Boot ---
 RUN printf 'NAME="moring.in OS"\nVERSION="1.0 (Silk Edition)"\nID=moringos\nID_LIKE=fedora\nVERSION_ID=1.0\nPRETTY_NAME="moring.in OS 1.0 (Silk Edition)"\nANSI_COLOR="38;2;139;92;246"\nHOME_URL="https://moring.in"\nSUPPORT_URL="https://moring.in"\n' > /usr/lib/os-release \
     && echo "moring-os" > /etc/hostname \
     && printf 'kernel.printk = 3 3 3 3\n' > /usr/lib/sysctl.d/99-moring-quiet.conf
@@ -30,7 +29,6 @@ RUN printf 'NAME="moring.in OS"\nVERSION="1.0 (Silk Edition)"\nID=moringos\nID_L
 COPY branding/theme-tokens.json /usr/share/moring/theme-tokens.json
 COPY os-image/boot/10-moring-boot.toml /usr/lib/bootc/kargs.d/10-moring-boot.toml
 
-# --- Plymouth Animated Silk Boot Theme ---
 COPY os-image/boot/plymouth/moring-silk.plymouth /usr/share/plymouth/themes/moring-silk/moring-silk.plymouth
 COPY os-image/boot/plymouth/moring-silk.script /usr/share/plymouth/themes/moring-silk/moring-silk.script
 COPY os-image/boot/plymouth/assets /tmp/moring-plymouth-svg
@@ -41,31 +39,34 @@ RUN rsvg-convert -w 128 -h 128 /tmp/moring-plymouth-svg/logo-mark.svg -o /usr/sh
     && rsvg-convert -w 220 -h 5 /tmp/moring-plymouth-svg/bar-bg.svg -o /usr/share/plymouth/themes/moring-silk/bar-bg.png \
     && rsvg-convert -w 220 -h 5 /tmp/moring-plymouth-svg/bar-fg.svg -o /usr/share/plymouth/themes/moring-silk/bar-fg.png \
     && rm -rf /tmp/moring-plymouth-svg \
-    && sed -i 's/\r$//' /usr/share/plymouth/themes/moring-silk/moring-silk.plymouth /usr/share/plymouth/themes/moring-silk/moring-silk.script \
     && plymouth-set-default-theme moring-silk \
     && KVER="$(ls -1 /usr/lib/modules | head -n 1)" \
     && dracut --no-hostonly --kver "$KVER" --reproducible -v --add ostree --add plymouth -f "/usr/lib/modules/$KVER/initramfs.img" \
     && rm -rf /tmp/* /var/tmp/*
 
-# --- Plasma 6 Silk Defaults, 4 Global Themes, Color Schemes & Switcher ---
+# --- Separate Lightweight Icon Layer (Keeps 1.19GB Base Cached) ---
+RUN dnf -y install papirus-icon-theme && dnf clean all
+
 COPY os-image/desktop/plasma/10-moring-autologin.conf /etc/sddm.conf.d/10-moring-autologin.conf
 COPY os-image/desktop/plasma/kwinrc /etc/xdg/kwinrc
 COPY os-image/desktop/plasma/kdeglobals /etc/xdg/kdeglobals
 COPY os-image/desktop/silk-theme/icons/moring-launcher-dark.svg /usr/share/icons/hicolor/scalable/apps/moring-launcher-dark.svg
 COPY os-image/desktop/silk-theme/icons/moring-launcher-light.svg /usr/share/icons/hicolor/scalable/apps/moring-launcher-light.svg
+COPY os-image/desktop/silk-theme/icons/moring-gemini.svg /usr/share/icons/hicolor/scalable/apps/moring-gemini.svg
+COPY os-image/desktop/apps/moring-gemini.desktop /usr/share/applications/moring-gemini.desktop
 COPY os-image/desktop/silk-theme/color-schemes /usr/share/color-schemes
 COPY os-image/desktop/silk-theme/wallpapers /usr/share/wallpapers
+COPY os-image/desktop/silk-theme/desktoptheme /usr/share/plasma/desktoptheme
+COPY os-image/desktop/silk-theme/plasmoids /usr/share/plasma/plasmoids
 COPY os-image/desktop/silk-theme/look-and-feel /usr/share/plasma/look-and-feel
 COPY os-image/desktop/bin/moring-theme /usr/bin/moring-theme
 
-# --- Storage Policy & OTA Timer ---
 COPY os-image/storage-policy/99-moring-hide-sysroot.rules /usr/lib/udev/rules.d/99-moring-hide-sysroot.rules
 COPY os-image/storage-policy/moring-storage-env.sh /etc/profile.d/moring-storage-env.sh
 COPY os-image/systemd/moring-ota-check.service /usr/lib/systemd/system/moring-ota-check.service
 COPY os-image/systemd/moring-ota-check.timer /usr/lib/systemd/system/moring-ota-check.timer
 
-RUN sed -i 's/\r$//' /usr/bin/moring-theme /etc/profile.d/moring-storage-env.sh \
-    && chmod 755 /usr/bin/moring-theme /etc/profile.d/moring-storage-env.sh \
+RUN chmod 755 /usr/bin/moring-theme /etc/profile.d/moring-storage-env.sh \
     && mkdir -p /var/moring-apps \
     && chmod 1777 /var/moring-apps
 

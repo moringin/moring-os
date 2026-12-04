@@ -1,0 +1,12 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Authors": [{ "Name": "moring.in" }],
+    "Category": "Date and Time",
+    "Description": "Frosted glass desktop clock and Silk status card",
+    "Id": "in.moring.silkclock",
+    "License": "GPLv3",
+    "Name": "Silk Glass Clock"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

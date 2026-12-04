@@ -1,14 +1,13 @@
-// Top Status Bar
 var topBar = new Panel();
 topBar.location = "top";
-topBar.height = 30;
+topBar.height = 32;
 topBar.floating = false;
 
 var topLauncher = topBar.addWidget("org.kde.plasma.kickoff");
 topLauncher.currentConfigGroup = ["General"];
 topLauncher.writeConfig("icon", "/usr/share/icons/hicolor/scalable/apps/moring-launcher-dark.svg");
 
-topBar.addWidget("org.kde.plasma.appmenu");
+topBar.addWidget("org.kde.plasma.pager");
 topBar.addWidget("org.kde.plasma.panelspacer");
 
 var clock = topBar.addWidget("org.kde.plasma.digitalclock");
@@ -18,10 +17,9 @@ clock.writeConfig("showDate", true);
 topBar.addWidget("org.kde.plasma.panelspacer");
 topBar.addWidget("org.kde.plasma.systemtray");
 
-// Bottom Centered Floating Dock
 var dock = new Panel();
 dock.location = "bottom";
-dock.height = 54;
+dock.height = 58;
 dock.floating = true;
 dock.alignment = "center";
 dock.lengthMode = "fit";
@@ -39,7 +37,8 @@ tasks.writeConfig("launchers", [
     "applications:org.kde.kate.desktop",
     "applications:org.kde.konsole.desktop",
     "applications:org.kde.discover.desktop",
-    "applications:systemsettings.desktop"
+    "applications:systemsettings.desktop",
+    "applications:moring-gemini.desktop"
 ]);
 
 dock.addWidget("org.kde.plasma.trash");
@@ -50,4 +49,11 @@ for (var i = 0; i < desktopsArray.length; i++) {
     d.wallpaperPlugin = "org.kde.image";
     d.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
     d.writeConfig("Image", "/usr/share/wallpapers/MoringSilkDark/contents/images/1920x1080.svg");
+    if (i === 0) {
+        try {
+            var w = d.addWidget("in.moring.silkclock");
+            var sg = screenGeometry(d.screen);
+            w.geometry = Qt.rect(sg.width - 284, 54, 256, 136);
+        } catch (e) {}
+    }
 }

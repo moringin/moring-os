@@ -1,6 +1,6 @@
 var panel = new Panel();
 panel.location = "bottom";
-panel.height = 46;
+panel.height = 48;
 panel.floating = false;
 
 panel.addWidget("org.kde.plasma.pager");
@@ -18,11 +18,11 @@ tasks.writeConfig("launchers", [
     "applications:org.kde.kate.desktop",
     "applications:org.kde.konsole.desktop",
     "applications:org.kde.discover.desktop",
-    "applications:systemsettings.desktop"
+    "applications:systemsettings.desktop",
+    "applications:moring-gemini.desktop"
 ]);
 
 panel.addWidget("org.kde.plasma.panelspacer");
-
 panel.addWidget("org.kde.plasma.systemtray");
 var clock = panel.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];

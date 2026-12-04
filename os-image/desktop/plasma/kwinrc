@@ -1,5 +1,6 @@
 [Compositing]
 AnimationSpeed=3
+OpenGLIsUnsafe=false
 
 [Desktops]
 Number=3
@@ -13,10 +14,9 @@ magiclampEnabled=true
 scaleEnabled=false
 slideEnabled=true
 translucencyEnabled=true
-wobblywindowsEnabled=false
 
 [Effect-blur]
-BlurStrength=11
+BlurStrength=12
 NoiseStrength=2
 
 [Effect-glide]
@@ -28,6 +28,5 @@ OutRotationAngle=6
 AnimationDuration=240
 
 [Windows]
-BorderlessMaximizedWindows=false
 ElectricBorderMaximize=true
 ElectricBorderTiling=true

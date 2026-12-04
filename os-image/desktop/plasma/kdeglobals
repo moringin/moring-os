@@ -2,6 +2,9 @@
 ColorScheme=MoringSilkDark
 AccentColor=139,92,246
 
+[Icons]
+Theme=Papirus-Dark
+
 [KDE]
 LookAndFeelPackage=in.moring.silk.dark
 SingleClick=false
