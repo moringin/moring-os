@@ -1,0 +1,3 @@
+swaybg -c "#0B0914" &
+mako -c /usr/share/moring/mako/config &
+waybar -c /usr/share/moring/waybar/config.jsonc -s /usr/share/moring/waybar/style.css &

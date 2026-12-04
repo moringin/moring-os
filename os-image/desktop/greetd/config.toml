@@ -1,0 +1,10 @@
+[terminal]
+vt = 1
+
+[initial_session]
+command = "/usr/bin/moring-session"
+user = "moring"
+
+[default_session]
+command = "agreety --cmd /usr/bin/moring-session"
+user = "greeter"

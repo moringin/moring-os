@@ -1,0 +1,49 @@
+{
+  "layer": "top",
+  "position": "top",
+  "margin-top": 12,
+  "margin-left": 18,
+  "margin-right": 18,
+  "height": 46,
+  "modules-left": ["custom/brand", "custom/files", "custom/terminal"],
+  "modules-center": ["wlr/taskbar"],
+  "modules-right": ["network", "pulseaudio", "clock", "custom/power"],
+  "custom/brand": {
+    "format": "moring.in",
+    "tooltip": false,
+    "on-click": "wofi --show drun --style /usr/share/moring/wofi/style.css"
+  },
+  "custom/files": {
+    "format": "Files",
+    "tooltip": false,
+    "on-click": "thunar"
+  },
+  "custom/terminal": {
+    "format": "Terminal",
+    "tooltip": false,
+    "on-click": "foot"
+  },
+  "wlr/taskbar": {
+    "format": "{title:.22}",
+    "on-click": "activate",
+    "on-click-middle": "close"
+  },
+  "network": {
+    "format-wifi": "Wi-Fi {signalStrength}%",
+    "format-ethernet": "LAN",
+    "format-disconnected": "Offline"
+  },
+  "pulseaudio": {
+    "format": "Vol {volume}%",
+    "format-muted": "Muted",
+    "on-click": "pavucontrol"
+  },
+  "clock": {
+    "format": "{:%I:%M %p  â€¢  %d %b}"
+  },
+  "custom/power": {
+    "format": "Power",
+    "tooltip": false,
+    "on-click": "systemctl poweroff"
+  }
+}

@@ -1,0 +1,54 @@
+* {
+  font-family: "DejaVu Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  min-height: 0;
+}
+window#waybar {
+  background: transparent;
+  color: #F9FAFB;
+}
+.modules-left, .modules-center, .modules-right {
+  background: rgba(20, 16, 36, 0.92);
+  border: 1px solid rgba(168, 85, 247, 0.30);
+  border-radius: 50px;
+  padding: 4px 10px;
+}
+#custom-brand {
+  background: linear-gradient(135deg, #8A2BE2 0%, #FF007F 100%);
+  color: #FFFFFF;
+  border-radius: 50px;
+  padding: 4px 16px;
+  margin-right: 6px;
+  font-weight: 900;
+}
+#custom-files, #custom-terminal, #network, #pulseaudio, #clock {
+  padding: 4px 12px;
+  color: #F9FAFB;
+  border-radius: 30px;
+}
+#custom-files:hover, #custom-terminal:hover, #taskbar button:hover {
+  background: rgba(168, 85, 247, 0.22);
+}
+#taskbar button {
+  padding: 4px 14px;
+  margin: 0 3px;
+  border-radius: 30px;
+  color: #94A3B8;
+}
+#taskbar button.active {
+  background: linear-gradient(135deg, #8A2BE2 0%, #FF007F 100%);
+  color: #FFFFFF;
+}
+#custom-power {
+  background: rgba(255, 0, 127, 0.18);
+  color: #FF2E93;
+  border: 1px solid rgba(255, 0, 127, 0.35);
+  border-radius: 50px;
+  padding: 4px 14px;
+  margin-left: 6px;
+}
+#custom-power:hover {
+  background: #FF007F;
+  color: #FFFFFF;
+}
