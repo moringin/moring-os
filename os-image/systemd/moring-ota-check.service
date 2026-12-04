@@ -1,0 +1,8 @@
+[Unit]
+Description=moring.in OS OTA Update Checker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'mkdir -p /run/moring && /usr/bin/bootc upgrade --check --json > /run/moring/ota-status.json 2>/dev/null || true'

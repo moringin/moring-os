@@ -1,0 +1,40 @@
+{
+  "brand": {
+    "name": "moring.in OS",
+    "edition": "Silk Edition",
+    "developer": "moring.in",
+    "version": "1.0.0-alpha"
+  },
+  "typography": {
+    "display": "Plus Jakarta Sans",
+    "ui": "Inter",
+    "icons": "Material Symbols Rounded"
+  },
+  "radii": {
+    "pill": 50,
+    "card": 30,
+    "control": 16
+  },
+  "dark": {
+    "primary": "#A855F7",
+    "pinkAccent": "#FF2E93",
+    "bgBody": "#0B0914",
+    "surfaceCard": "#120E22",
+    "glassBg": "rgba(20, 16, 36, 0.90)",
+    "glassBorder": "rgba(168, 85, 247, 0.24)",
+    "textPrimary": "#F9FAFB",
+    "textMuted": "#94A3B8",
+    "statusOnline": "#10B981"
+  },
+  "light": {
+    "primary": "#8A2BE2",
+    "pinkAccent": "#FF007F",
+    "bgBody": "#FAF9FE",
+    "surfaceCard": "#FFFFFF",
+    "glassBg": "rgba(255, 255, 255, 0.90)",
+    "glassBorder": "rgba(138, 43, 226, 0.16)",
+    "textPrimary": "#111827",
+    "textMuted": "#64748B",
+    "statusOnline": "#10B981"
+  }
+}

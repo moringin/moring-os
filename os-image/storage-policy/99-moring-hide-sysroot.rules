@@ -1,0 +1,5 @@
+# moring.in OS Storage Vault Policy
+# Hide EFI, Boot, and Immutable OS Root partitions from all user file managers
+ENV{ID_PART_ENTRY_TYPE}=="c12a7328-f81f-11d2-ba4b-00a0c93ec93b", ENV{UDISKS_IGNORE}="1"
+ENV{ID_FS_LABEL}=="MORING_SYS|MORING_BOOT|EFI|BOOT", ENV{UDISKS_IGNORE}="1"
+ENV{ID_FS_TYPE}=="squashfs|erofs", ENV{UDISKS_IGNORE}="1"

@@ -1,0 +1,58 @@
+# Base Immutable Linux Image (update version tag when newer Fedora releases ship)
+FROM quay.io/fedora/fedora-bootc:44
+
+LABEL org.opencontainers.image.title="moring.in OS"
+LABEL org.opencontainers.image.vendor="moring.in"
+LABEL org.opencontainers.image.description="Immutable, zero-bloat custom Wayland OS by moring.in"
+
+# 1. Core Hardware, Graphics (AMD/Intel), Audio, Network, Security & Minimal Wayland Stack
+RUN dnf -y install --setopt=install_weak_deps=False \
+    mesa-dri-drivers \
+    mesa-vulkan-drivers \
+    vulkan-loader \
+    pipewire \
+    pipewire-pulseaudio \
+    wireplumber \
+    NetworkManager \
+    NetworkManager-wifi \
+    bluez \
+    firewalld \
+    zram-generator \
+    flatpak \
+    polkit \
+    seatd \
+    greetd \
+    labwc \
+    foot \
+    wl-clipboard \
+    grim \
+    slurp \
+    wlr-randr \
+    xdg-desktop-portal-wlr \
+    xdg-desktop-portal-gtk \
+    plymouth \
+    plymouth-plugin-script \
+    curl \
+    jq \
+    && dnf clean all
+
+# 2. Brand Identity (/usr/lib/os-release)
+RUN printf 'NAME="moring.in OS"\nVERSION="1.0 (Silk Edition)"\nID=moringos\nID_LIKE=fedora\nVERSION_ID=1.0\nPRETTY_NAME="moring.in OS 1.0 (Silk Edition)"\nANSI_COLOR="38;2;138;43;226"\nHOME_URL="https://moring.in"\nSUPPORT_URL="https://moring.in"\n' > /usr/lib/os-release
+
+# 3. Install Design Tokens, Hidden System Drive Policy & OTA Updater
+COPY branding/theme-tokens.json /usr/share/moring/theme-tokens.json
+COPY os-image/storage-policy/99-moring-hide-sysroot.rules /usr/lib/udev/rules.d/99-moring-hide-sysroot.rules
+COPY os-image/storage-policy/moring-storage-env.sh /etc/profile.d/moring-storage-env.sh
+COPY os-image/systemd/moring-ota-check.service /usr/lib/systemd/system/moring-ota-check.service
+COPY os-image/systemd/moring-ota-check.timer /usr/lib/systemd/system/moring-ota-check.timer
+
+RUN chmod 755 /etc/profile.d/moring-storage-env.sh \
+    && mkdir -p /var/moring-apps \
+    && chmod 1777 /var/moring-apps
+
+# 4. Enable Core Services & Disable Unwanted Silent Auto-Reboots
+RUN systemctl enable NetworkManager firewalld bluetooth greetd moring-ota-check.timer \
+    && systemctl mask bootc-fetch-apply-updates.timer
+
+# 5. Validate Bootc Compliance
+RUN bootc container lint
