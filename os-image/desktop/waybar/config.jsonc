@@ -11,7 +11,7 @@
   "custom/brand": {
     "format": "moring.in",
     "tooltip": false,
-    "on-click": "wofi --show drun --style /usr/share/moring/wofi/style.css"
+    "on-click": "sh -c 'pkill -x wofi || wofi --show drun --style /usr/share/moring/wofi/style.css'"
   },
   "custom/files": {
     "format": "Files",

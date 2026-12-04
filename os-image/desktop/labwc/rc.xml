@@ -12,8 +12,7 @@
       <action name="Execute" command="foot" />
     </keybind>
     <keybind key="W-Space">
-      <action name="Execute" command="wofi --show drun --style /usr/share/moring/wofi/style.css" />
-    </keybind>
+     <action name="Execute" command="sh -c 'pkill -x wofi || wofi --show drun --style /usr/share/moring/wofi/style.css'" />
     <keybind key="W-e">
       <action name="Execute" command="thunar" />
     </keybind>
