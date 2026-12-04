@@ -14,18 +14,14 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Free up runner disk space
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
-          df -h
-
-      - name: Prepare Podman & AppArmor for osbuild
+      - name: Prepare Podman & AppArmor
         run: |
           if ! command -v podman >/dev/null 2>&1; then
             sudo apt-get update
             sudo apt-get install -y podman
           fi
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          df -h /
 
       - name: Build VirtualBox VMDK from moring.in OS image
         run: |
@@ -36,7 +32,8 @@ jobs:
           echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
           sudo podman pull "$IMAGE"
 
-          sudo docker run --rm --privileged --pull=always \
+          sudo podman run --rm --privileged --pull=newer \
+            --cgroupns=host \
             --security-opt apparmor=unconfined \
             --security-opt seccomp=unconfined \
             --security-opt label=disable \
