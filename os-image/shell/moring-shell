@@ -6,9 +6,10 @@ if [ -n "$LAYER_LIB" ]; then
   export LD_PRELOAD="$LAYER_LIB${LD_PRELOAD:+:$LD_PRELOAD}"
 fi
 
-# Prevent blank WebKit screen on software-rendered VMs
 if grep -qiE "virtualbox|vbox|qemu|vmware" /sys/class/dmi/id/product_name 2>/dev/null; then
+  export GSK_RENDERER=cairo
   export WEBKIT_DISABLE_DMABUF_RENDERER=1
+  export WEBKIT_DISABLE_COMPOSITING_MODE=1
 fi
 
 exec python3 /usr/libexec/moring-shell.py
