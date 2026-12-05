@@ -1,0 +1,305 @@
+#!/usr/bin/env python3
+import subprocess
+import sys
+from PyQt6.QtCore import Qt, QThread, pyqtSignal
+from PyQt6.QtWidgets import (
+    QApplication, QFrame, QGridLayout, QHBoxLayout, QLabel,
+    QMainWindow, QPushButton, QTabWidget, QTextEdit, QVBoxLayout, QWidget
+)
+
+STYLE = """
+QMainWindow, QWidget {
+    background-color: #0b0a14;
+    color: #f5f5f7;
+    font-family: "Inter", "DejaVu Sans", sans-serif;
+    font-size: 13px;
+}
+QTabWidget::pane {
+    border: 1px solid #26233a;
+    border-radius: 14px;
+    background-color: #11101d;
+    padding: 12px;
+}
+QTabBar::tab {
+    background-color: #161426;
+    color: #a1a1b5;
+    padding: 10px 18px;
+    margin-right: 6px;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    font-weight: 600;
+}
+QTabBar::tab:selected {
+    background-color: #8b5cf6;
+    color: #ffffff;
+}
+QFrame#Card {
+    background-color: #171528;
+    border: 1px solid #2a2742;
+    border-radius: 14px;
+    padding: 12px;
+}
+QPushButton {
+    background-color: #211e38;
+    color: #f5f5f7;
+    border: 1px solid #353057;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-weight: 600;
+}
+QPushButton:hover {
+    background-color: #8b5cf6;
+    border-color: #a78bfa;
+    color: #ffffff;
+}
+QPushButton#Primary {
+    background-color: #8b5cf6;
+    border: none;
+    color: #ffffff;
+}
+QPushButton#Primary:hover {
+    background-color: #7c3aed;
+}
+QTextEdit {
+    background-color: #090810;
+    border: 1px solid #26233a;
+    border-radius: 10px;
+    padding: 8px;
+    color: #c4b5fd;
+    font-size: 12px;
+}
+"""
+
+class CmdWorker(QThread):
+    output = pyqtSignal(str)
+    finished_msg = pyqtSignal(str)
+
+    def __init__(self, cmd):
+        super().__init__()
+        self.cmd = cmd
+
+    def run(self):
+        try:
+            proc = subprocess.Popen(
+                self.cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
+            )
+            for line in proc.stdout:
+                self.output.emit(line.rstrip())
+            code = proc.wait()
+            if code == 0:
+                self.finished_msg.emit("Done! Action completed successfully.")
+            else:
+                self.finished_msg.emit(f"Finished with status code {code}.")
+        except Exception as exc:
+            self.finished_msg.emit(f"Error: {exc}")
+
+
+class SilkStudio(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("moring.in Silk Studio")
+        self.resize(780, 560)
+        self.worker = None
+
+        root = QWidget()
+        self.setCentralWidget(root)
+        layout = QVBoxLayout(root)
+        layout.setContentsMargins(20, 18, 20, 18)
+        layout.setSpacing(14)
+
+        header = QLabel("moring.in Silk Studio")
+        header.setStyleSheet("font-size: 22px; font-weight: 700; color: #ffffff;")
+        sub = QLabel("Zero-terminal control center for layouts, low-end speed, Windows apps & Android sync")
+        sub.setStyleSheet("color: #9e9cb8; font-size: 12px;")
+        layout.addWidget(header)
+        layout.addWidget(sub)
+
+        tabs = QTabWidget()
+        tabs.addTab(self.build_layouts_tab(), "Layouts & Themes")
+        tabs.addTab(self.build_apps_tab(), "Windows & Apps")
+        tabs.addTab(self.build_android_tab(), "Android Sync")
+        tabs.addTab(self.build_system_tab(), "Speed & Updates")
+        layout.addWidget(tabs)
+
+        self.status_lbl = QLabel("Ready â€” pick any preset or action above.")
+        self.status_lbl.setStyleSheet("color: #a78bfa; font-weight: 600;")
+        layout.addWidget(self.status_lbl)
+
+    def make_card(self, title, desc, btn_text, callback, primary=False):
+        card = QFrame()
+        card.setObjectName("Card")
+        v = QVBoxLayout(card)
+        v.setSpacing(6)
+        t = QLabel(title)
+        t.setStyleSheet("font-size: 15px; font-weight: 700; background: transparent;")
+        d = QLabel(desc)
+        d.setWordWrap(True)
+        d.setStyleSheet("color: #a1a1b5; font-size: 12px; background: transparent;")
+        btn = QPushButton(btn_text)
+        if primary:
+            btn.setObjectName("Primary")
+        btn.clicked.connect(callback)
+        v.addWidget(t)
+        v.addWidget(d)
+        v.addStretch()
+        v.addWidget(btn)
+        return card
+
+    def run_quick(self, cmd, label):
+        self.status_lbl.setText(f"Applying: {label}...")
+        subprocess.Popen(cmd)
+        self.status_lbl.setText(f"Applied: {label}")
+
+    def build_layouts_tab(self):
+        w = QWidget()
+        v = QVBoxLayout(w)
+        grid = QGridLayout()
+        grid.setSpacing(12)
+
+        grid.addWidget(self.make_card(
+            "MacBook Silk", "Top status bar + centered floating glass dock + desktop clock card.",
+            "Apply Mac Layout", lambda: self.run_quick(["moring-theme", "layout", "mac"], "MacBook Silk"), True
+        ), 0, 0)
+        grid.addWidget(self.make_card(
+            "Zorin / Windows", "Familiar bottom unified glass bar with centered app icons.",
+            "Apply Zorin Layout", lambda: self.run_quick(["moring-theme", "layout", "zorin"], "Zorin Classic")
+        ), 0, 1)
+        grid.addWidget(self.make_card(
+            "Ubuntu Dock", "Clean top bar paired with a sleek left vertical dock.",
+            "Apply Ubuntu Layout", lambda: self.run_quick(["moring-theme", "layout", "ubuntu"], "Ubuntu Dock")
+        ), 1, 0)
+        grid.addWidget(self.make_card(
+            "Niagara Focus", "Ultra-minimal floating left app rail + Rainmeter-style desktop clock.",
+            "Apply Niagara Layout", lambda: self.run_quick(["moring-theme", "layout", "niagara"], "Niagara Focus")
+        ), 1, 1)
+
+        v.addLayout(grid)
+
+        row = QHBoxLayout()
+        b_dark = QPushButton("Silk Dark Mode")
+        b_dark.clicked.connect(lambda: self.run_quick(["moring-theme", "mode", "dark"], "Silk Dark Mode"))
+        b_light = QPushButton("Silk Light Mode")
+        b_light.clicked.connect(lambda: self.run_quick(["moring-theme", "mode", "light"], "Silk Light Mode"))
+        b_more = QPushButton("Full KDE Theme & Widget Store")
+        b_more.clicked.connect(lambda: subprocess.Popen(["systemsettings", "kcm_lookandfeel"]))
+        row.addWidget(b_dark)
+        row.addWidget(b_light)
+        row.addWidget(b_more)
+        v.addLayout(row)
+        return w
+
+    def build_apps_tab(self):
+        w = QWidget()
+        v = QVBoxLayout(w)
+        grid = QGridLayout()
+        grid.setSpacing(12)
+
+        grid.addWidget(self.make_card(
+            "Windows Software (.exe Runner)",
+            "Install & launch Bottles so you can run Windows .exe / .msi apps without bloating your OS.",
+            "Install / Open Bottles", self.launch_bottles, True
+        ), 0, 0)
+        grid.addWidget(self.make_card(
+            "moring.in App Store (Flathub)",
+            "1-click install Chrome, VS Code, VLC, WhatsApp, Spotify, Telegram & thousands of apps.",
+            "Open App Store", lambda: subprocess.Popen(["plasma-discover"])
+        ), 0, 1)
+        grid.addWidget(self.make_card(
+            "Gemini AI Assistant",
+            "Open your dedicated Gemini workspace with your Google account.",
+            "Launch Gemini", lambda: subprocess.Popen(["chromium-browser", "--app=https://gemini.google.com"])
+        ), 1, 0)
+        grid.addWidget(self.make_card(
+            "Rainmeter-Style Widgets",
+            "Add live clock, CPU/RAM monitors, weather & custom desktop widgets via Plasma Edit Mode.",
+            "Open Widget Gallery", lambda: subprocess.Popen(["qdbus6", "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell.evaluateScript", "panelIds;"])
+        ), 1, 1)
+
+        v.addLayout(grid)
+        return w
+
+    def build_android_tab(self):
+        w = QWidget()
+        v = QVBoxLayout(w)
+        grid = QGridLayout()
+        grid.setSpacing(12)
+
+        grid.addWidget(self.make_card(
+            "Android Sync Hub (Calls, SMS, Files, Clipboard)",
+            "Pair your Android phone over Wi-Fi using the KDE Connect app on Play Store for full sync.",
+            "Open Phone Sync", lambda: subprocess.Popen(["kdeconnect-app"]), True
+        ), 0, 0)
+        grid.addWidget(self.make_card(
+            "Bluetooth & Wireless Devices",
+            "Connect Android audio, earbuds, controllers & nearby sharing.",
+            "Open Bluetooth Settings", lambda: subprocess.Popen(["systemsettings", "kcm_bluetooth"])
+        ), 0, 1)
+        v.addLayout(grid)
+        v.addStretch()
+        return w
+
+    def build_system_tab(self):
+        w = QWidget()
+        v = QVBoxLayout(w)
+
+        perf_row = QHBoxLayout()
+        perf_row.addWidget(self.make_card(
+            "Silk Glass Mode",
+            "Full frosted blur, glide & magic-lamp animations for modern PCs.",
+            "Enable Glass Mode", lambda: self.run_quick(["moring-theme", "perf", "glass"], "Silk Glass Mode"), True
+        ))
+        perf_row.addWidget(self.make_card(
+            "Low-End Lite Mode",
+            "Turns off blur & heavy effects for ultra-smooth speed on 2GB-4GB RAM PCs.",
+            "Enable Lite Mode", lambda: self.run_quick(["moring-theme", "perf", "lite"], "Low-End Lite Mode")
+        ))
+        v.addLayout(perf_row)
+
+        self.log_box = QTextEdit()
+        self.log_box.setReadOnly(True)
+        self.log_box.setPlaceholderText("System update & installer progress will appear here...")
+        v.addWidget(self.log_box)
+
+        btn_row = QHBoxLayout()
+        b_upd = QPushButton("Check & Install OS Update (2-5 MB Delta)")
+        b_upd.setObjectName("Primary")
+        b_upd.clicked.connect(self.run_os_update)
+        b_reb = QPushButton("Restart PC")
+        b_reb.clicked.connect(lambda: subprocess.Popen(["systemctl", "reboot"]))
+        btn_row.addWidget(b_upd)
+        btn_row.addWidget(b_reb)
+        v.addLayout(btn_row)
+        return w
+
+    def run_bg(self, cmd, label):
+        if self.worker and self.worker.isRunning():
+            return
+        self.log_box.clear()
+        self.log_box.append(f"Starting: {label}...")
+        self.status_lbl.setText(f"Running: {label}...")
+        self.worker = CmdWorker(cmd)
+        self.worker.output.connect(self.log_box.append)
+        self.worker.finished_msg.connect(self.status_lbl.setText)
+        self.worker.start()
+
+    def launch_bottles(self):
+        check = subprocess.run(["flatpak", "info", "com.usebottles.bottles"], capture_output=True)
+        if check.returncode == 0:
+            subprocess.Popen(["flatpak", "run", "com.usebottles.bottles"])
+            self.status_lbl.setText("Opened Bottles Windows Runner.")
+        else:
+            self.run_bg(
+                ["bash", "-c", "flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo && flatpak install -y --user flathub com.usebottles.bottles && flatpak run com.usebottles.bottles"],
+                "Installing Bottles Windows .exe Runner"
+            )
+
+    def run_os_update(self):
+        self.run_bg(["pkexec", "bootc", "upgrade"], "moring.in OS Atomic Update")
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    app.setStyleSheet(STYLE)
+    win = SilkStudio()
+    win.show()
+    sys.exit(app.exec())

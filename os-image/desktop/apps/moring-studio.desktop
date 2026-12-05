@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Silk Studio
+Comment=Customize moring.in OS themes, layouts, Windows apps, Android sync & updates
+Exec=/usr/bin/moring-studio
+Icon=/usr/share/icons/hicolor/scalable/apps/moring-studio.svg
+Terminal=false
+Type=Application
+Categories=Settings;System;

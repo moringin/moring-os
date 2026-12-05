@@ -1,0 +1,11 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Authors": [{ "Name": "moring.in" }],
+    "Description": "Top Status Bar + Centered Floating Glass Dock",
+    "Id": "in.moring.mac",
+    "License": "GPLv3",
+    "Name": "moring.in MacBook Silk",
+    "Website": "https://moring.in"
+  }
+}

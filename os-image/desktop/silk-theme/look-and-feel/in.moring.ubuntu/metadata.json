@@ -1,0 +1,11 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Authors": [{ "Name": "moring.in" }],
+    "Description": "Top Status Bar + Left Vertical Dock",
+    "Id": "in.moring.ubuntu",
+    "License": "GPLv3",
+    "Name": "moring.in Ubuntu Dock",
+    "Website": "https://moring.in"
+  }
+}

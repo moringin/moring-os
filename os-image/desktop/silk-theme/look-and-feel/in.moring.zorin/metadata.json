@@ -1,0 +1,11 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Authors": [{ "Name": "moring.in" }],
+    "Description": "Unified Glass Bottom Bar with Centered Icons",
+    "Id": "in.moring.zorin",
+    "License": "GPLv3",
+    "Name": "moring.in Zorin Classic",
+    "Website": "https://moring.in"
+  }
+}

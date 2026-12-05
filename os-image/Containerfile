@@ -1,77 +1,45 @@
-FROM quay.io/fedora/fedora-bootc:44
+FROM ghcr.io/moringin/moring-os:base
 
 LABEL org.opencontainers.image.title="moring.in OS"
 LABEL org.opencontainers.image.vendor="moring.in"
-LABEL org.opencontainers.image.description="Immutable, customizable KDE Plasma 6 Wayland OS by moring.in"
+LABEL org.opencontainers.image.description="Lightweight, zero-terminal, endlessly customizable Silk OS by moring.in"
 
-RUN dnf -y install \
-    mesa-dri-drivers mesa-vulkan-drivers vulkan-loader \
-    xorg-x11-server-Xwayland \
-    pipewire pipewire-pulseaudio wireplumber \
-    NetworkManager NetworkManager-wifi bluez firewalld \
-    zram-generator flatpak polkit \
-    plasma-desktop plasma-workspace kwin \
-    sddm sddm-wayland-plasma sddm-breeze \
-    plasma-nm plasma-pa bluedevil powerdevil kscreen polkit-kde \
-    dolphin konsole kate spectacle plasma-systemmonitor \
-    kde-connect kde-gtk-config breeze-gtk breeze-icon-theme \
-    xdg-desktop-portal-kde xdg-desktop-portal-gtk \
-    plasma-discover plasma-discover-flatpak \
-    chromium \
-    dejavu-sans-fonts adwaita-icon-theme wl-clipboard \
-    plymouth plymouth-plugin-script librsvg2-tools curl jq \
-    && dnf clean all
-
+# --- OS Branding, Quiet Boot & Low-End ZRAM ---
 RUN printf 'NAME="moring.in OS"\nVERSION="1.0 (Silk Edition)"\nID=moringos\nID_LIKE=fedora\nVERSION_ID=1.0\nPRETTY_NAME="moring.in OS 1.0 (Silk Edition)"\nANSI_COLOR="38;2;139;92;246"\nHOME_URL="https://moring.in"\nSUPPORT_URL="https://moring.in"\n' > /usr/lib/os-release \
     && echo "moring-os" > /etc/hostname \
     && printf 'kernel.printk = 3 3 3 3\n' > /usr/lib/sysctl.d/99-moring-quiet.conf
 
 COPY branding/theme-tokens.json /usr/share/moring/theme-tokens.json
 COPY os-image/boot/10-moring-boot.toml /usr/lib/bootc/kargs.d/10-moring-boot.toml
+COPY os-image/system/zram-generator.conf /etc/systemd/zram-generator.conf
 
-COPY os-image/boot/plymouth/moring-silk.plymouth /usr/share/plymouth/themes/moring-silk/moring-silk.plymouth
-COPY os-image/boot/plymouth/moring-silk.script /usr/share/plymouth/themes/moring-silk/moring-silk.script
-COPY os-image/boot/plymouth/assets /tmp/moring-plymouth-svg
-
-RUN rsvg-convert -w 128 -h 128 /tmp/moring-plymouth-svg/logo-mark.svg -o /usr/share/plymouth/themes/moring-silk/logo-mark.png \
-    && rsvg-convert -w 360 -h 360 /tmp/moring-plymouth-svg/glow.svg -o /usr/share/plymouth/themes/moring-silk/glow.png \
-    && rsvg-convert -w 260 -h 44 /tmp/moring-plymouth-svg/wordmark.svg -o /usr/share/plymouth/themes/moring-silk/wordmark.png \
-    && rsvg-convert -w 220 -h 5 /tmp/moring-plymouth-svg/bar-bg.svg -o /usr/share/plymouth/themes/moring-silk/bar-bg.png \
-    && rsvg-convert -w 220 -h 5 /tmp/moring-plymouth-svg/bar-fg.svg -o /usr/share/plymouth/themes/moring-silk/bar-fg.png \
-    && rm -rf /tmp/moring-plymouth-svg \
-    && plymouth-set-default-theme moring-silk \
-    && KVER="$(ls -1 /usr/lib/modules | head -n 1)" \
-    && dracut --no-hostonly --kver "$KVER" --reproducible -v --add ostree --add plymouth -f "/usr/lib/modules/$KVER/initramfs.img" \
-    && rm -rf /tmp/* /var/tmp/*
-
-# --- Separate Lightweight Icon Layer (Keeps 1.19GB Base Cached) ---
-RUN dnf -y install papirus-icon-theme && dnf clean all
-
+# --- Silk Desktop, Inter Fonts, 4 Layouts & Zero-Terminal Silk Studio ---
 COPY os-image/desktop/plasma/10-moring-autologin.conf /etc/sddm.conf.d/10-moring-autologin.conf
 COPY os-image/desktop/plasma/kwinrc /etc/xdg/kwinrc
 COPY os-image/desktop/plasma/kdeglobals /etc/xdg/kdeglobals
-COPY os-image/desktop/silk-theme/icons/moring-launcher-dark.svg /usr/share/icons/hicolor/scalable/apps/moring-launcher-dark.svg
-COPY os-image/desktop/silk-theme/icons/moring-launcher-light.svg /usr/share/icons/hicolor/scalable/apps/moring-launcher-light.svg
-COPY os-image/desktop/silk-theme/icons/moring-gemini.svg /usr/share/icons/hicolor/scalable/apps/moring-gemini.svg
-COPY os-image/desktop/apps/moring-gemini.desktop /usr/share/applications/moring-gemini.desktop
+COPY os-image/desktop/silk-theme/icons /usr/share/icons/hicolor/scalable/apps
+COPY os-image/desktop/apps /usr/share/applications
 COPY os-image/desktop/silk-theme/color-schemes /usr/share/color-schemes
 COPY os-image/desktop/silk-theme/wallpapers /usr/share/wallpapers
 COPY os-image/desktop/silk-theme/desktoptheme /usr/share/plasma/desktoptheme
 COPY os-image/desktop/silk-theme/plasmoids /usr/share/plasma/plasmoids
 COPY os-image/desktop/silk-theme/look-and-feel /usr/share/plasma/look-and-feel
 COPY os-image/desktop/bin/moring-theme /usr/bin/moring-theme
+COPY os-image/desktop/bin/moring-studio /usr/bin/moring-studio
 
+# --- Storage Policy, Flathub Firstboot & OTA Timer ---
 COPY os-image/storage-policy/99-moring-hide-sysroot.rules /usr/lib/udev/rules.d/99-moring-hide-sysroot.rules
 COPY os-image/storage-policy/moring-storage-env.sh /etc/profile.d/moring-storage-env.sh
 COPY os-image/systemd/moring-ota-check.service /usr/lib/systemd/system/moring-ota-check.service
 COPY os-image/systemd/moring-ota-check.timer /usr/lib/systemd/system/moring-ota-check.timer
+COPY os-image/systemd/moring-firstboot.service /usr/lib/systemd/system/moring-firstboot.service
 
-RUN chmod 755 /usr/bin/moring-theme /etc/profile.d/moring-storage-env.sh \
+RUN chmod 755 /usr/bin/moring-theme /usr/bin/moring-studio /etc/profile.d/moring-storage-env.sh \
     && mkdir -p /var/moring-apps \
     && chmod 1777 /var/moring-apps
 
 RUN systemctl set-default graphical.target \
-    && systemctl enable NetworkManager firewalld bluetooth sddm moring-ota-check.timer \
+    && systemctl enable NetworkManager firewalld bluetooth sddm moring-ota-check.timer moring-firstboot.service \
     && systemctl mask bootc-fetch-apply-updates.timer
 
 RUN bootc container lint

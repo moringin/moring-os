@@ -1,0 +1,11 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Authors": [{ "Name": "moring.in" }],
+    "Description": "Minimal Floating Vertical Rail + Rainmeter Clock",
+    "Id": "in.moring.niagara",
+    "License": "GPLv3",
+    "Name": "moring.in Niagara Focus",
+    "Website": "https://moring.in"
+  }
+}
