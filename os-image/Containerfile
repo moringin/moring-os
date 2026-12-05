@@ -2,9 +2,9 @@ FROM ghcr.io/moringin/moring-os:base
 
 LABEL org.opencontainers.image.title="moring.in OS"
 LABEL org.opencontainers.image.vendor="moring.in"
-LABEL org.opencontainers.image.description="Ultra-lightweight pure HTML/CSS/JS Silk OS by moring.in"
+LABEL org.opencontainers.image.description="Pure HTML/CSS/JS Silk OS by moring.in"
 
-RUN printf 'NAME="moring.in OS"\nVERSION="1.0 (Silk Edition)"\nID=moringos\nID_LIKE=fedora\nVERSION_ID=1.0\nPRETTY_NAME="moring.in OS 1.0 (Silk Edition)"\nANSI_COLOR="38;2;139;92;246"\nHOME_URL="https://moring.in"\nSUPPORT_URL="https://moring.in"\n' > /usr/lib/os-release \
+RUN printf 'NAME="moring.in OS"\nVERSION="2.0 (Silk Edition)"\nID=moringos\nID_LIKE=fedora\nVERSION_ID=2.0\nPRETTY_NAME="moring.in OS 2.0 (Silk Edition)"\nANSI_COLOR="38;2;139;92;246"\nHOME_URL="https://moring.in"\nSUPPORT_URL="https://moring.in"\n' > /usr/lib/os-release \
     && echo "moring-os" > /etc/hostname \
     && printf 'kernel.printk = 3 3 3 3\n' > /usr/lib/sysctl.d/99-moring-quiet.conf
 
@@ -12,7 +12,6 @@ COPY branding/theme-tokens.json /usr/share/moring/theme-tokens.json
 COPY os-image/boot/10-moring-boot.toml /usr/lib/bootc/kargs.d/10-moring-boot.toml
 COPY os-image/system/zram-generator.conf /etc/systemd/zram-generator.conf
 
-# Greetd + Labwc + Pure HTML/CSS/JS Silk Shell
 COPY os-image/greetd/config.toml /etc/greetd/config.toml
 COPY os-image/labwc/autostart /etc/xdg/labwc/autostart
 COPY os-image/labwc/rc.xml /etc/xdg/labwc/rc.xml
@@ -20,9 +19,8 @@ COPY os-image/labwc/themerc /usr/share/themes/MoringSilk/openbox-3/themerc
 COPY os-image/shell/moring-session /usr/bin/moring-session
 COPY os-image/shell/moring-shell /usr/bin/moring-shell
 COPY os-image/shell/moring-shell.py /usr/libexec/moring-shell.py
-COPY os-image/shell-ui /usr/share/moring/shell-ui
+COPY os-image/os-ui /usr/share/moring/os-ui
 
-# Storage Policy & Services
 COPY os-image/storage-policy/99-moring-hide-sysroot.rules /usr/lib/udev/rules.d/99-moring-hide-sysroot.rules
 COPY os-image/storage-policy/moring-storage-env.sh /etc/profile.d/moring-storage-env.sh
 COPY os-image/systemd/moring-ota-check.service /usr/lib/systemd/system/moring-ota-check.service
@@ -30,7 +28,7 @@ COPY os-image/systemd/moring-ota-check.timer /usr/lib/systemd/system/moring-ota-
 COPY os-image/systemd/moring-firstboot.service /usr/lib/systemd/system/moring-firstboot.service
 
 RUN chmod 755 /usr/bin/moring-session /usr/bin/moring-shell /usr/libexec/moring-shell.py /etc/profile.d/moring-storage-env.sh \
-    && mkdir -p /var/moring-apps && printf "d /var/mnt/moring-dev 0777 root root -\n" > /usr/lib/tmpfiles.d/moring-dev.conf \
+    && mkdir -p /var/moring-apps \
     && chmod 1777 /var/moring-apps
 
 RUN systemctl set-default graphical.target \

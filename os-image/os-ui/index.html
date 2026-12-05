@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>moring.in OS - Silk Shell v2</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-layout="float" data-mode="dark" data-perf="glass" data-wallpaper="nebula">
+  <div id="shell-root" class="shell-root">
+    <div id="desktop-layer" class="desktop-layer"></div>
+    <main id="windows-layer" class="windows-layer"></main>
+    <header id="topbar-layer" class="topbar-layer"></header>
+    <nav id="dock-layer" class="dock-layer"></nav>
+    <aside id="quick-panel" class="popover-panel quick-panel hidden"></aside>
+    <aside id="calendar-panel" class="popover-panel calendar-panel hidden"></aside>
+    <div id="context-menu" class="context-menu hidden"></div>
+    <div id="launcher-layer" class="launcher-layer hidden"></div>
+    <div id="lock-screen" class="lock-screen hidden"></div>
+    <div id="toast-stack" class="toast-stack"></div>
+  </div>
+
+  <script src="bridge.js"></script>
+  <script src="apps-ui.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

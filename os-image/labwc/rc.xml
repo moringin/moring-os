@@ -7,11 +7,11 @@
   </theme>
   <keyboard>
     <default/>
-    <keybind key="A-Space">
-      <action name="Execute" command="pkill -USR1 -f moring-shell.py"/>
+    <keybind key="A-d">
+      <action name="ToggleShowDesktop"/>
     </keybind>
-    <keybind key="W-space">
-      <action name="Execute" command="pkill -USR1 -f moring-shell.py"/>
+    <keybind key="W-d">
+      <action name="ToggleShowDesktop"/>
     </keybind>
     <keybind key="C-A-t">
       <action name="Execute" command="foot"/>
