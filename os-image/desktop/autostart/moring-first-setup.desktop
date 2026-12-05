@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=moring.in Clean Desktop Setup
+Exec=/usr/bin/moring-first-setup
+Type=Application
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

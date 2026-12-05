@@ -4,8 +4,13 @@ set -euo pipefail
 CMD="${1:-}"
 ARG="${2:-}"
 
+clear_cache() {
+  rm -rf "$HOME/.cache/plasma_theme_"* "$HOME/.cache/plasma-svgelements-"* 2>/dev/null || true
+}
+
 case "$CMD" in
   layout)
+    clear_cache
     case "$ARG" in
       mac)     plasma-apply-lookandfeel -a in.moring.mac --resetLayout ;;
       zorin)   plasma-apply-lookandfeel -a in.moring.zorin --resetLayout ;;
@@ -13,16 +18,21 @@ case "$CMD" in
       niagara) plasma-apply-lookandfeel -a in.moring.niagara --resetLayout ;;
       *) echo "Layouts: mac | zorin | ubuntu | niagara"; exit 1 ;;
     esac
-    plasma-apply-desktoptheme MoringGlass || true
+    plasma-apply-colorscheme MoringSilkDark || true
+    plasma-apply-desktoptheme breeze-dark || true
+    kwriteconfig6 --file kdeglobals --group Icons --key Theme Papirus-Dark || true
+    kwriteconfig6 --file kdeglobals --group General --key font "Inter,10,-1,5,400,0,0,0,0,0" || true
+    qdbus6 org.kde.KWin /KWin reconfigure || true
     ;;
   mode)
+    clear_cache
     if [ "$ARG" = "light" ]; then
       plasma-apply-colorscheme MoringSilkLight || true
       plasma-apply-desktoptheme breeze-light || true
       kwriteconfig6 --file kdeglobals --group Icons --key Theme Papirus-Light || true
     else
       plasma-apply-colorscheme MoringSilkDark || true
-      plasma-apply-desktoptheme MoringGlass || true
+      plasma-apply-desktoptheme breeze-dark || true
       kwriteconfig6 --file kdeglobals --group Icons --key Theme Papirus-Dark || true
     fi
     qdbus6 org.kde.KWin /KWin reconfigure || true
@@ -41,11 +51,12 @@ case "$CMD" in
     fi
     qdbus6 org.kde.KWin /KWin reconfigure || true
     ;;
-  silk-dark)
-    exec "$0" layout mac
+  refresh)
+    clear_cache
+    nohup plasmashell --replace >/dev/null 2>&1 &
     ;;
   *)
-    echo "Usage: moring-theme <layout|mode|perf> <value>"
+    echo "Usage: moring-theme <layout|mode|perf|refresh> [value]"
     exit 1
     ;;
 esac

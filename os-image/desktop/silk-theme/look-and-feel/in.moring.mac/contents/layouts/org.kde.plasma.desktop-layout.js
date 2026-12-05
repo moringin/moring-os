@@ -1,7 +1,8 @@
 var topBar = new Panel();
 topBar.location = "top";
-topBar.height = 30;
+topBar.height = 28;
 topBar.floating = false;
+topBar.opacity = "translucent";
 
 var topLauncher = topBar.addWidget("org.kde.plasma.kickoff");
 topLauncher.currentConfigGroup = ["General"];
@@ -19,11 +20,12 @@ topBar.addWidget("org.kde.plasma.systemtray");
 
 var dock = new Panel();
 dock.location = "bottom";
-dock.height = 52;
+dock.height = 54;
 dock.floating = true;
 dock.alignment = "center";
 dock.lengthMode = "fit";
-dock.hiding = "dodgewindows";
+dock.hiding = "none";
+dock.opacity = "translucent";
 
 var dockLauncher = dock.addWidget("org.kde.plasma.kickoff");
 dockLauncher.currentConfigGroup = ["General"];
@@ -52,7 +54,7 @@ for (var i = 0; i < desktopsArray.length; i++) {
         try {
             var w = d.addWidget("in.moring.silkclock");
             var sg = screenGeometry(d.screen);
-            w.geometry = Qt.rect(sg.width - 284, 52, 256, 136);
+            w.geometry = Qt.rect(sg.width - 280, 48, 256, 136);
         } catch (e) {}
     }
 }

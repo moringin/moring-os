@@ -1,9 +1,11 @@
 var rail = new Panel();
 rail.location = "left";
-rail.height = 54;
+rail.height = 52;
 rail.floating = true;
 rail.alignment = "center";
 rail.lengthMode = "fit";
+rail.hiding = "none";
+rail.opacity = "translucent";
 
 var launcher = rail.addWidget("org.kde.plasma.kickoff");
 launcher.currentConfigGroup = ["General"];
@@ -23,14 +25,16 @@ tasks.writeConfig("launchers", [
 
 var trayPill = new Panel();
 trayPill.location = "top";
-trayPill.height = 32;
+trayPill.height = 30;
 trayPill.floating = true;
 trayPill.alignment = "right";
 trayPill.lengthMode = "fit";
+trayPill.opacity = "translucent";
 trayPill.addWidget("org.kde.plasma.systemtray");
 var clock = trayPill.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
 clock.writeConfig("showDate", true);
+clock.writeConfig("dateDisplayFormat", "BesideTime");
 
 var desktopsArray = desktopsForActivity(currentActivity());
 for (var i = 0; i < desktopsArray.length; i++) {
@@ -41,7 +45,7 @@ for (var i = 0; i < desktopsArray.length; i++) {
     if (i === 0) {
         try {
             var w = d.addWidget("in.moring.silkclock");
-            w.geometry = Qt.rect(110, 80, 270, 145);
+            w.geometry = Qt.rect(100, 70, 260, 140);
         } catch (e) {}
     }
 }

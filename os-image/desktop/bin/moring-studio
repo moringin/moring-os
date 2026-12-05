@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import subprocess
 import sys
-from PyQt6.QtCore import Qt, QThread, pyqtSignal
+from PyQt6.QtCore import QThread, pyqtSignal
 from PyQt6.QtWidgets import (
     QApplication, QFrame, QGridLayout, QHBoxLayout, QLabel,
     QMainWindow, QPushButton, QTabWidget, QTextEdit, QVBoxLayout, QWidget
@@ -9,7 +9,7 @@ from PyQt6.QtWidgets import (
 
 STYLE = """
 QMainWindow, QWidget {
-    background-color: #0b0a14;
+    background-color: #0d0c16;
     color: #f5f5f7;
     font-family: "Inter", "DejaVu Sans", sans-serif;
     font-size: 13px;
@@ -17,11 +17,11 @@ QMainWindow, QWidget {
 QTabWidget::pane {
     border: 1px solid #26233a;
     border-radius: 14px;
-    background-color: #11101d;
+    background-color: #131121;
     padding: 12px;
 }
 QTabBar::tab {
-    background-color: #161426;
+    background-color: #181629;
     color: #a1a1b5;
     padding: 10px 18px;
     margin-right: 6px;
@@ -34,17 +34,17 @@ QTabBar::tab:selected {
     color: #ffffff;
 }
 QFrame#Card {
-    background-color: #171528;
-    border: 1px solid #2a2742;
+    background-color: #19172b;
+    border: 1px solid #2b2845;
     border-radius: 14px;
     padding: 12px;
 }
 QPushButton {
-    background-color: #211e38;
+    background-color: #23203b;
     color: #f5f5f7;
-    border: 1px solid #353057;
+    border: 1px solid #38335c;
     border-radius: 10px;
-    padding: 10px 16px;
+    padding: 9px 14px;
     font-weight: 600;
 }
 QPushButton:hover {
@@ -87,9 +87,9 @@ class CmdWorker(QThread):
                 self.output.emit(line.rstrip())
             code = proc.wait()
             if code == 0:
-                self.finished_msg.emit("Done! Action completed successfully.")
+                self.finished_msg.emit("Done! Completed successfully.")
             else:
-                self.finished_msg.emit(f"Finished with status code {code}.")
+                self.finished_msg.emit(f"Finished with code {code}.")
         except Exception as exc:
             self.finished_msg.emit(f"Error: {exc}")
 
@@ -98,18 +98,18 @@ class SilkStudio(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("moring.in Silk Studio")
-        self.resize(780, 560)
+        self.resize(800, 580)
         self.worker = None
 
         root = QWidget()
         self.setCentralWidget(root)
         layout = QVBoxLayout(root)
         layout.setContentsMargins(20, 18, 20, 18)
-        layout.setSpacing(14)
+        layout.setSpacing(12)
 
         header = QLabel("moring.in Silk Studio")
         header.setStyleSheet("font-size: 22px; font-weight: 700; color: #ffffff;")
-        sub = QLabel("Zero-terminal control center for layouts, low-end speed, Windows apps & Android sync")
+        sub = QLabel("Zero-terminal control hub for layouts, themes, Windows apps, Android sync & updates")
         sub.setStyleSheet("color: #9e9cb8; font-size: 12px;")
         layout.addWidget(header)
         layout.addWidget(sub)
@@ -121,7 +121,7 @@ class SilkStudio(QMainWindow):
         tabs.addTab(self.build_system_tab(), "Speed & Updates")
         layout.addWidget(tabs)
 
-        self.status_lbl = QLabel("Ready â€” pick any preset or action above.")
+        self.status_lbl = QLabel("Ready â€” choose any preset or tool above.")
         self.status_lbl.setStyleSheet("color: #a78bfa; font-weight: 600;")
         layout.addWidget(self.status_lbl)
 
@@ -157,34 +157,37 @@ class SilkStudio(QMainWindow):
         grid.setSpacing(12)
 
         grid.addWidget(self.make_card(
-            "MacBook Silk", "Top status bar + centered floating glass dock + desktop clock card.",
+            "MacBook Silk", "Slim top bar + always-visible floating glass dock + desktop clock.",
             "Apply Mac Layout", lambda: self.run_quick(["moring-theme", "layout", "mac"], "MacBook Silk"), True
         ), 0, 0)
         grid.addWidget(self.make_card(
-            "Zorin / Windows", "Familiar bottom unified glass bar with centered app icons.",
+            "Zorin / Windows", "Unified floating glass bottom bar with centered apps.",
             "Apply Zorin Layout", lambda: self.run_quick(["moring-theme", "layout", "zorin"], "Zorin Classic")
         ), 0, 1)
         grid.addWidget(self.make_card(
-            "Ubuntu Dock", "Clean top bar paired with a sleek left vertical dock.",
+            "Ubuntu Dock", "Clean top bar paired with a sleek left floating dock.",
             "Apply Ubuntu Layout", lambda: self.run_quick(["moring-theme", "layout", "ubuntu"], "Ubuntu Dock")
         ), 1, 0)
         grid.addWidget(self.make_card(
-            "Niagara Focus", "Ultra-minimal floating left app rail + Rainmeter-style desktop clock.",
+            "Niagara Focus", "Ultra-minimal floating left app rail + Rainmeter-style clock.",
             "Apply Niagara Layout", lambda: self.run_quick(["moring-theme", "layout", "niagara"], "Niagara Focus")
         ), 1, 1)
 
         v.addLayout(grid)
 
         row = QHBoxLayout()
-        b_dark = QPushButton("Silk Dark Mode")
-        b_dark.clicked.connect(lambda: self.run_quick(["moring-theme", "mode", "dark"], "Silk Dark Mode"))
-        b_light = QPushButton("Silk Light Mode")
-        b_light.clicked.connect(lambda: self.run_quick(["moring-theme", "mode", "light"], "Silk Light Mode"))
-        b_more = QPushButton("Full KDE Theme & Widget Store")
-        b_more.clicked.connect(lambda: subprocess.Popen(["systemsettings", "kcm_lookandfeel"]))
+        b_dark = QPushButton("Silk Dark")
+        b_dark.clicked.connect(lambda: self.run_quick(["moring-theme", "mode", "dark"], "Silk Dark"))
+        b_light = QPushButton("Silk Light")
+        b_light.clicked.connect(lambda: self.run_quick(["moring-theme", "mode", "light"], "Silk Light"))
+        b_store = QPushButton("Pro Theme Store (WhiteSur / More)")
+        b_store.clicked.connect(lambda: subprocess.Popen(["systemsettings", "kcm_lookandfeel"]))
+        b_fix = QPushButton("Refresh Desktop")
+        b_fix.clicked.connect(lambda: self.run_quick(["moring-theme", "refresh"], "Desktop Refresh"))
         row.addWidget(b_dark)
         row.addWidget(b_light)
-        row.addWidget(b_more)
+        row.addWidget(b_store)
+        row.addWidget(b_fix)
         v.addLayout(row)
         return w
 
@@ -196,12 +199,12 @@ class SilkStudio(QMainWindow):
 
         grid.addWidget(self.make_card(
             "Windows Software (.exe Runner)",
-            "Install & launch Bottles so you can run Windows .exe / .msi apps without bloating your OS.",
+            "Install & open Bottles to run Windows .exe / .msi software without OS bloat.",
             "Install / Open Bottles", self.launch_bottles, True
         ), 0, 0)
         grid.addWidget(self.make_card(
             "moring.in App Store (Flathub)",
-            "1-click install Chrome, VS Code, VLC, WhatsApp, Spotify, Telegram & thousands of apps.",
+            "1-click install Chrome, VS Code, VLC, WhatsApp, Spotify, Telegram & more.",
             "Open App Store", lambda: subprocess.Popen(["plasma-discover"])
         ), 0, 1)
         grid.addWidget(self.make_card(
@@ -210,9 +213,9 @@ class SilkStudio(QMainWindow):
             "Launch Gemini", lambda: subprocess.Popen(["chromium-browser", "--app=https://gemini.google.com"])
         ), 1, 0)
         grid.addWidget(self.make_card(
-            "Rainmeter-Style Widgets",
-            "Add live clock, CPU/RAM monitors, weather & custom desktop widgets via Plasma Edit Mode.",
-            "Open Widget Gallery", lambda: subprocess.Popen(["qdbus6", "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell.evaluateScript", "panelIds;"])
+            "Display & Screen Resolution",
+            "Switch to sharp 1600x900 or 1920x1080 widescreen resolution anytime.",
+            "Open Display Settings", lambda: subprocess.Popen(["systemsettings", "kcm_kscreen"])
         ), 1, 1)
 
         v.addLayout(grid)
@@ -226,12 +229,12 @@ class SilkStudio(QMainWindow):
 
         grid.addWidget(self.make_card(
             "Android Sync Hub (Calls, SMS, Files, Clipboard)",
-            "Pair your Android phone over Wi-Fi using the KDE Connect app on Play Store for full sync.",
+            "Pair your Android phone over Wi-Fi using KDE Connect on Play Store for full sync.",
             "Open Phone Sync", lambda: subprocess.Popen(["kdeconnect-app"]), True
         ), 0, 0)
         grid.addWidget(self.make_card(
             "Bluetooth & Wireless Devices",
-            "Connect Android audio, earbuds, controllers & nearby sharing.",
+            "Connect Android audio, earbuds, controllers & nearby devices.",
             "Open Bluetooth Settings", lambda: subprocess.Popen(["systemsettings", "kcm_bluetooth"])
         ), 0, 1)
         v.addLayout(grid)
@@ -250,7 +253,7 @@ class SilkStudio(QMainWindow):
         ))
         perf_row.addWidget(self.make_card(
             "Low-End Lite Mode",
-            "Turns off blur & heavy effects for ultra-smooth speed on 2GB-4GB RAM PCs.",
+            "Disables heavy blur/effects for ultra-smooth speed on 2GB-4GB RAM PCs.",
             "Enable Lite Mode", lambda: self.run_quick(["moring-theme", "perf", "lite"], "Low-End Lite Mode")
         ))
         v.addLayout(perf_row)

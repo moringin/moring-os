@@ -1,9 +1,9 @@
 var panel = new Panel();
 panel.location = "bottom";
-panel.height = 48;
-panel.floating = false;
+panel.height = 46;
+panel.floating = true;
+panel.opacity = "translucent";
 
-panel.addWidget("org.kde.plasma.pager");
 panel.addWidget("org.kde.plasma.panelspacer");
 
 var launcher = panel.addWidget("org.kde.plasma.kickoff");
@@ -27,6 +27,7 @@ panel.addWidget("org.kde.plasma.systemtray");
 var clock = panel.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
 clock.writeConfig("showDate", true);
+clock.writeConfig("dateDisplayFormat", "BesideTime");
 panel.addWidget("org.kde.plasma.showdesktop");
 
 var desktopsArray = desktopsForActivity(currentActivity());

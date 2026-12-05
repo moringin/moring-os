@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+FLAG="$HOME/.config/moring-clean-v3-applied"
+if [ -f "$FLAG" ]; then
+  exit 0
+fi
+sleep 3
+/usr/bin/moring-theme layout mac || true
+/usr/bin/moring-theme refresh || true
+mkdir -p "$HOME/.config"
+touch "$FLAG"
