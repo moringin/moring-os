@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+export XDG_CURRENT_DESKTOP=labwc:moring
+export XDG_SESSION_TYPE=wayland
+export MOZ_ENABLE_WAYLAND=1
+export GDK_BACKEND=wayland
+export QT_QPA_PLATFORM=wayland
+export WLR_NO_HARDWARE_CURSORS=1
+
+exec labwc -C /etc/xdg/labwc

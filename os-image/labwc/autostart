@@ -1,0 +1,11 @@
+# VirtualBox clipboard, auto-resize & shared folders (if in VM)
+VBoxClient-all >/dev/null 2>&1 &
+
+# Polkit agent for 1-click GUI updates without terminal
+(/usr/libexec/polkit-mate-authentication-agent-1 || /usr/libexec/xfce-polkit) >/dev/null 2>&1 &
+
+# Android Sync daemon
+kdeconnectd >/dev/null 2>&1 &
+
+# Launch Pure HTML/CSS/JS Silk Shell
+/usr/bin/moring-shell >/tmp/moring-shell.log 2>&1 &
