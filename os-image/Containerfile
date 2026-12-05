@@ -30,7 +30,7 @@ COPY os-image/systemd/moring-ota-check.timer /usr/lib/systemd/system/moring-ota-
 COPY os-image/systemd/moring-firstboot.service /usr/lib/systemd/system/moring-firstboot.service
 
 RUN chmod 755 /usr/bin/moring-session /usr/bin/moring-shell /usr/libexec/moring-shell.py /etc/profile.d/moring-storage-env.sh \
-    && mkdir -p /var/moring-apps /mnt/moring-dev \
+    && mkdir -p /var/moring-apps && printf "d /var/mnt/moring-dev 0777 root root -\n" > /usr/lib/tmpfiles.d/moring-dev.conf \
     && chmod 1777 /var/moring-apps
 
 RUN systemctl set-default graphical.target \
