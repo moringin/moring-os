@@ -1,11 +1,5 @@
-# VirtualBox clipboard, auto-resize & shared folders (if in VM)
 VBoxClient-all >/dev/null 2>&1 &
-
-# Polkit agent for 1-click GUI updates without terminal
+(sleep 1; OUT=$(wlr-randr | awk 'NR==1{print $1}'); [ -n "$OUT" ] && (wlr-randr --output "$OUT" --mode 1600x900 || wlr-randr --output "$OUT" --custom-mode 1600x900)) >/dev/null 2>&1 &
 (/usr/libexec/polkit-mate-authentication-agent-1 || /usr/libexec/xfce-polkit) >/dev/null 2>&1 &
-
-# Android Sync daemon
 kdeconnectd >/dev/null 2>&1 &
-
-# Launch Pure HTML/CSS/JS Silk Shell
 /usr/bin/moring-shell >/tmp/moring-shell.log 2>&1 &

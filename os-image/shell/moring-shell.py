@@ -169,7 +169,7 @@ class SilkShellApp(Gtk.Application):
         settings.set_allow_universal_access_from_file_urls(True)
 
         rgba = Gdk.RGBA()
-        rgba.parse("rgba(0,0,0,0)")
+        rgba.parse("#090814" if name == "desktop" else "rgba(0,0,0,0)")
         webview.set_background_color(rgba)
         webview.connect("context-menu", lambda *args: True)
 
@@ -382,7 +382,7 @@ class SilkShellApp(Gtk.Application):
         elif action == "resolution":
             res = msg.get("value", "1600x900")
             subprocess.Popen(
-                ["bash", "-c", f"OUT=$(wlr-randr | awk 'NR==1{{print $1}}'); wlr-randr --output \"$OUT\" --mode {res}"],
+                ["bash", "-c", f"OUT=$(wlr-randr | awk 'NR==1{{print $1}}'); wlr-randr --output \"$OUT\" --mode {res} || wlr-randr --output \"$OUT\" --custom-mode {res}"],
                 start_new_session=True,
             )
         elif action == "bottles":

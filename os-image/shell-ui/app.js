@@ -60,7 +60,7 @@ function nowDate() {
 }
 function shortClock() {
   const d = new Date();
-  return d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }) + " Â· " + nowTime();
+  return d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }) + " \u00b7 " + nowTime();
 }
 
 function renderDesktop() {
@@ -91,7 +91,7 @@ function renderDesktop() {
             <textarea class="notes-area" id="d-notes">${savedNote}</textarea>
           </div>` : ""}
       </div>
-      <div class="brand-watermark">moring.in OS Â· Silk ${stats.devMode ? "Â· LIVE DEV" : ""}</div>
+      <div class="brand-watermark">moring.in OS \u00b7 Silk ${stats.devMode ? "\u00b7 LIVE DEV" : ""}</div>
     </div>
   `;
   const ta = document.getElementById("d-notes");
@@ -156,7 +156,7 @@ function renderOverlay() {
       <div class="overlay-backdrop" id="backdrop">
         <div class="modal compact" onclick="event.stopPropagation()">
           <div class="modal-head">
-            <div><div class="modal-title">moring.in Apps</div><div class="modal-sub">Everything cleanly organized â€” zero terminal needed</div></div>
+            <div><div class="modal-title">moring.in Apps</div><div class="modal-sub">Everything cleanly organized - zero terminal needed</div></div>
             <button class="close-btn" id="ov-close">&times;</button>
           </div>
           <div class="modal-body">
@@ -261,7 +261,7 @@ function renderOverlay() {
         <button class="chip" id="act-reboot">Restart PC</button>
         <button class="chip" id="act-off">Power Off</button>
       </div>
-      <div class="log-box" id="studio-log">${updateLogs.join("\n") || "Ready â€” click Check & Install OS Update anytime."}</div>
+      <div class="log-box" id="studio-log">${updateLogs.join("\n") || "Ready - click Check & Install OS Update anytime."}</div>
     `;
   }
 
@@ -269,7 +269,7 @@ function renderOverlay() {
     <div class="overlay-backdrop" id="backdrop">
       <div class="modal" onclick="event.stopPropagation()">
         <div class="modal-head">
-          <div><div class="modal-title">moring.in Silk Studio</div><div class="modal-sub">Pure HTML/CSS/JS control center â€” customize everything in 1 click</div></div>
+          <div><div class="modal-title">moring.in Silk Studio</div><div class="modal-sub">Pure HTML/CSS/JS control center - customize everything in 1 click</div></div>
           <button class="close-btn" id="ov-close">&times;</button>
         </div>
         <div class="tab-bar">
@@ -330,7 +330,7 @@ window.onSilkStats = (s) => {
   const mc = document.getElementById("m-cpu"); if (mc) mc.style.width = `${s.cpu}%`;
 };
 window.onSilkLog = (line) => {
-  if (line === "__DONE_OK__") updateLogs.push("Done! Update ready â€” click Restart PC.");
+  if (line === "__DONE_OK__") updateLogs.push("Done! Update ready - click Restart PC.");
   else updateLogs.push(line);
   const box = document.getElementById("studio-log");
   if (box) { box.textContent = updateLogs.join("\n"); box.scrollTop = box.scrollHeight; }
