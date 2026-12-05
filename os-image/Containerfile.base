@@ -1,30 +1,31 @@
 FROM quay.io/fedora/fedora-bootc:44
 
-LABEL org.opencontainers.image.title="moring.in OS Base"
+LABEL org.opencontainers.image.title="moring.in OS Silk Base"
 LABEL org.opencontainers.image.vendor="moring.in"
-LABEL org.opencontainers.image.description="Frozen base layer for moring.in OS (KDE Plasma 6, Glass UI engine, Inter fonts, Plymouth)"
+LABEL org.opencontainers.image.description="Ultra-lightweight Labwc + WebKitGTK HTML/CSS/JS base for moring.in OS"
 
+# Core lightweight compositor, HTML/CSS/JS WebKitGTK 6 runtime, audio, network & browser
 RUN dnf -y install \
     mesa-dri-drivers mesa-vulkan-drivers vulkan-loader \
     xorg-x11-server-Xwayland \
     pipewire pipewire-pulseaudio wireplumber \
     NetworkManager NetworkManager-wifi bluez firewalld \
     zram-generator flatpak polkit \
-    plasma-desktop plasma-workspace kwin \
-    sddm sddm-wayland-plasma sddm-breeze \
-    plasma-nm plasma-pa bluedevil powerdevil kscreen polkit-kde \
-    dolphin konsole kate spectacle plasma-systemmonitor \
-    kde-connect kde-gtk-config breeze-gtk breeze-icon-theme \
-    xdg-desktop-portal-kde xdg-desktop-portal-gtk \
-    plasma-discover plasma-discover-flatpak \
-    chromium \
+    labwc greetd \
+    gtk4 gtk4-layer-shell webkitgtk6.0 python3-gobject gobject-introspection \
+    thunar gvfs chromium foot \
     dejavu-sans-fonts adwaita-icon-theme wl-clipboard \
     plymouth plymouth-plugin-script librsvg2-tools curl jq \
     && dnf -y install --skip-unavailable \
-    papirus-icon-theme rsms-inter-fonts kvantum python3-pyqt6 \
+    papirus-icon-theme rsms-inter-fonts \
+    virtualbox-guest-additions \
+    wlr-randr brightnessctl \
+    mate-polkit xfce-polkit \
+    nm-connection-editor blueman pavucontrol \
+    kde-connect android-tools tuigreet \
     && dnf clean all
 
-# Bake animated moring.in Plymouth splash into base initramfs
+# Bake animated moring.in Plymouth boot splash into base initramfs
 COPY os-image/boot/plymouth/moring-silk.plymouth /usr/share/plymouth/themes/moring-silk/moring-silk.plymouth
 COPY os-image/boot/plymouth/moring-silk.script /usr/share/plymouth/themes/moring-silk/moring-silk.script
 COPY os-image/boot/plymouth/assets /tmp/moring-plymouth-svg
