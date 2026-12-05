@@ -6,19 +6,20 @@ topBar.floating = false;
 var topLauncher = topBar.addWidget("org.kde.plasma.kickoff");
 topLauncher.currentConfigGroup = ["General"];
 topLauncher.writeConfig("icon", "/usr/share/icons/hicolor/scalable/apps/moring-launcher-dark.svg");
-topBar.addWidget("org.kde.plasma.pager");
+
 topBar.addWidget("org.kde.plasma.panelspacer");
 
 var clock = topBar.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
 clock.writeConfig("showDate", true);
+clock.writeConfig("dateDisplayFormat", "BesideTime");
 
 topBar.addWidget("org.kde.plasma.panelspacer");
 topBar.addWidget("org.kde.plasma.systemtray");
 
 var dock = new Panel();
 dock.location = "bottom";
-dock.height = 58;
+dock.height = 52;
 dock.floating = true;
 dock.alignment = "center";
 dock.lengthMode = "fit";
