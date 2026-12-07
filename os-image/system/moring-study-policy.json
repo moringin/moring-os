@@ -1,0 +1,22 @@
+{
+  "ForceGoogleSafeSearch": true,
+  "ForceYouTubeRestrict": 1,
+  "IncognitoModeAvailability": 1,
+  "BrowserGuestModeEnabled": false,
+  "DeveloperToolsAvailability": 1,
+  "HomepageLocation": "https://www.youtube.com",
+  "URLBlocklist": [
+    "*://*.youtube.com/shorts/*",
+    "*://youtube.com/shorts/*",
+    "*://*.pornhub.com/*",
+    "*://*.xvideos.com/*",
+    "*://*.xnxx.com/*",
+    "*://*.xhamster.com/*",
+    "*://*.redtube.com/*",
+    "*://*.youporn.com/*",
+    "*://*.onlyfans.com/*",
+    "*://*.instagram.com/*",
+    "*://*.tiktok.com/*",
+    "*://*.netflix.com/*"
+  ]
+}

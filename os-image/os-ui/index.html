@@ -3,25 +3,81 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>moring.in OS - Silk Shell v2</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>moring.in OS - Student Edition</title>
+  <link rel="stylesheet" href="styles/fonts.css" />
+  <link rel="stylesheet" href="styles/themes.css" />
+  <link rel="stylesheet" href="styles/minimal.css" />
 </head>
-<body data-layout="float" data-mode="dark" data-perf="glass" data-wallpaper="nebula">
-  <div id="shell-root" class="shell-root">
-    <div id="desktop-layer" class="desktop-layer"></div>
-    <main id="windows-layer" class="windows-layer"></main>
-    <header id="topbar-layer" class="topbar-layer"></header>
-    <nav id="dock-layer" class="dock-layer"></nav>
-    <aside id="quick-panel" class="popover-panel quick-panel hidden"></aside>
-    <aside id="calendar-panel" class="popover-panel calendar-panel hidden"></aside>
-    <div id="context-menu" class="context-menu hidden"></div>
-    <div id="launcher-layer" class="launcher-layer hidden"></div>
-    <div id="lock-screen" class="lock-screen hidden"></div>
-    <div id="toast-stack" class="toast-stack"></div>
+<body data-theme="amoled" data-perf="glass" data-autohide="false">
+  <!-- 1-Second Monochrome Boot-Up Stroke Trace -->
+  <div id="boot-splash" class="boot-splash">
+    <div class="boot-logo-wrap">
+      <svg class="boot-icon-svg" viewBox="0 0 40 40" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6">
+        <rect class="draw-stroke" x="4" y="4" width="32" height="32" rx="8"/>
+        <path class="draw-stroke" d="M12 27V13l8 9 8-9v14" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="boot-word">
+        <span class="boot-shiro"></span>
+        <span>moring.in</span>
+      </div>
+      <div class="boot-sub">STUDENT OS // FOCUS EDITION</div>
+    </div>
   </div>
 
-  <script src="bridge.js"></script>
-  <script src="apps-ui.js"></script>
-  <script src="app.js"></script>
+  <div id="os-root" class="os-root">
+    <!-- Minimal Line Wallpaper with Cursor Torch Illumination -->
+    <div id="wall-layer" class="wall-layer">
+      <div id="wall-base" class="wall-base"></div>
+      <div id="wall-torch" class="wall-torch"></div>
+    </div>
+
+    <!-- Click Shockwave Container -->
+    <div id="fx-layer" class="fx-layer"></div>
+
+    <!-- Minimal Top Bar -->
+    <header id="top-bar" class="top-bar"></header>
+
+    <!-- Left Side Layered Wave ("Laher") Dock -->
+    <div id="dock-sensor" class="dock-sensor"></div>
+    <nav id="left-dock-wrap" class="left-dock-wrap"></nav>
+
+    <!-- Right Side Minimal Chrono, Exam Countdown, Focus Arc, Waves & Ghost Todo -->
+    <aside id="right-chrono" class="right-chrono"></aside>
+
+    <!-- Calendar & Alerts Popover -->
+    <section id="cal-panel" class="cal-panel hidden"></section>
+
+    <!-- Multi-Window Manager -->
+    <main id="windows-layer" class="windows-layer"></main>
+
+    <!-- Top-Right Control Panel -->
+    <section id="ctrl-panel" class="ctrl-panel hidden"></section>
+
+    <!-- Spotlight Search (Alt + Space) -->
+    <div id="spotlight-layer" class="spotlight-layer hidden"></div>
+
+    <!-- Alt + Tab Switcher -->
+    <div id="switcher-layer" class="switcher-layer hidden"></div>
+
+    <!-- Context Menu -->
+    <div id="ctx-menu" class="ctx-menu hidden"></div>
+
+    <!-- Reading Tint + Screenshot Flash -->
+    <div id="eye-tint" class="eye-tint hidden"></div>
+    <div id="shot-flash" class="shot-flash"></div>
+
+    <!-- Lock Screen -->
+    <div id="lock-screen" class="lock-screen hidden"></div>
+
+    <!-- Toasts -->
+    <div id="toast-layer" class="toast-layer"></div>
+  </div>
+
+  <script src="js/bridge.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/apps.js"></script>
+  <script src="js/palette.js"></script>
+  <script src="js/desktop.js"></script>
 </body>
 </html>

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+timedatectl set-ntp true >/dev/null 2>&1 || true
+TZ=""
+for url in "https://ipapi.co/timezone" "http://ip-api.com/line?fields=timezone"; do
+  CANDIDATE="$(curl -fsS --max-time 6 "$url" 2>/dev/null | tr -d '\r\n' || true)"
+  if [ -n "$CANDIDATE" ] && [ -f "/usr/share/zoneinfo/$CANDIDATE" ]; then
+    TZ="$CANDIDATE"
+    break
+  fi
+done
+[ -n "$TZ" ] && timedatectl set-timezone "$TZ" >/dev/null 2>&1 || true

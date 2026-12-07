@@ -1,26 +1,17 @@
 <?xml version="1.0"?>
 <labwc_config>
   <theme>
-    <name>MoringSilk</name>
+    <name>MoringMono</name>
     <cornerRadius>12</cornerRadius>
     <font name="Inter" size="10"/>
   </theme>
   <keyboard>
     <default/>
-    <keybind key="A-d">
-      <action name="ToggleShowDesktop"/>
-    </keybind>
-    <keybind key="W-d">
-      <action name="ToggleShowDesktop"/>
-    </keybind>
-    <keybind key="C-A-t">
-      <action name="Execute" command="foot"/>
-    </keybind>
-    <keybind key="A-F4">
-      <action name="Close"/>
-    </keybind>
-    <keybind key="A-Tab">
-      <action name="NextWindow"/>
-    </keybind>
+    <keybind key="A-d"><action name="ToggleShowDesktop"/></keybind>
+    <keybind key="W-d"><action name="ToggleShowDesktop"/></keybind>
+    <keybind key="A-Tab"><action name="NextWindow"/></keybind>
+    <keybind key="A-F4"><action name="Close"/></keybind>
+    <keybind key="C-A-t"><action name="Execute" command="foot"/></keybind>
+    <keybind key="Print"><action name="Execute" command="bash -c 'mkdir -p ~/Pictures && grim ~/Pictures/moring-shot-$(date +%Y%m%d-%H%M%S).png'"/></keybind>
   </keyboard>
 </labwc_config>

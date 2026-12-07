@@ -1,0 +1,12 @@
+[Unit]
+Description=moring.in OS Automatic Location Timezone Sync
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/moring-auto-tz
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

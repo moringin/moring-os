@@ -1,4 +1,3 @@
-(sleep 1; OUT=$(wlr-randr | awk 'NR==1{print $1}'); [ -n "$OUT" ] && (wlr-randr --output "$OUT" --mode 1600x900 || wlr-randr --output "$OUT" --mode 1280x800 || wlr-randr --output "$OUT" --custom-mode 1600x900)) >/dev/null 2>&1 &
+(sleep 1; OUT=$(wlr-randr | awk 'NR==1{print $1}'); [ -n "$OUT" ] && (wlr-randr --output "$OUT" --mode 1920x1080 || wlr-randr --output "$OUT" --mode 1600x900 || wlr-randr --output "$OUT" --custom-mode 1920x1080)) >/dev/null 2>&1 &
 (/usr/libexec/polkit-mate-authentication-agent-1 || /usr/libexec/xfce-polkit) >/dev/null 2>&1 &
-kdeconnectd >/dev/null 2>&1 &
 /usr/bin/moring-shell >/tmp/moring-shell.log 2>&1 &

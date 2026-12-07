@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 import json
 import os
+import shutil
 import subprocess
+from datetime import datetime
 from pathlib import Path
 
 import gi
@@ -14,7 +16,38 @@ from gi.repository import Gdk, GLib, Gtk, Gtk4LayerShell, WebKit
 
 UI_INDEX = Path("/usr/share/moring/os-ui/index.html")
 CONFIG_DIR = Path.home() / ".config" / "moring"
-STATE_FILE = CONFIG_DIR / "silk-v2-state.json"
+STATE_FILE = CONFIG_DIR / "student-os-state.json"
+
+NATIVE_HOOK_JS = r"""
+(function () {
+  if (window.__MORING_NATIVE_HOOKED__) return;
+  window.__MORING_NATIVE_HOOKED__ = true;
+
+  if (window.MoringBridge) {
+    window.MoringBridge.runAction = function (action, payload) {
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.moring) {
+        window.webkit.messageHandlers.moring.postMessage(JSON.stringify({ action: action, payload: payload || null }));
+      }
+    };
+  }
+
+  document.addEventListener("click", function (e) {
+    if (!window.MoringBridge || !window.MoringBridge.runAction) return;
+    if (e.target.closest("#cp-shot")) {
+      window.MoringBridge.runAction("screenshot");
+    }
+    if (window.__MORING_MEDIA__ && window.__MORING_MEDIA__.playing) {
+      if (e.target.closest("#rc-m-pause") || e.target.closest("#cp-play")) {
+        e.stopImmediatePropagation();
+        window.MoringBridge.runAction("mediaToggle");
+      } else if (e.target.closest("#rc-m-next") || e.target.closest("#cp-next")) {
+        e.stopImmediatePropagation();
+        window.MoringBridge.runAction("mediaNext");
+      }
+    }
+  }, true);
+})();
+"""
 
 
 def detect_vm():
@@ -28,6 +61,13 @@ def detect_vm():
 IS_VM = detect_vm()
 
 
+def run_quiet(cmd, timeout=2):
+    try:
+        return subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, timeout=timeout)
+    except Exception:
+        return None
+
+
 def eval_js(webview, script):
     try:
         webview.evaluate_javascript(script, -1, None, None, None, None, None)
@@ -39,59 +79,51 @@ def eval_js(webview, script):
 
 
 def read_real_stats():
-    ram_used, ram_total, ram_pct = 0, 1, 0
-    try:
-        info = {}
-        with open("/proc/meminfo") as f:
-            for line in f:
-                k, v = line.split(":", 1)
-                info[k.strip()] = int(v.strip().split()[0])
-        ram_total = max(1, info.get("MemTotal", 1) // 1024)
-        avail = info.get("MemAvailable", info.get("MemFree", 0)) // 1024
-        ram_used = max(0, ram_total - avail)
-        ram_pct = int((ram_used / ram_total) * 100)
-    except Exception:
-        pass
-
-    cpu_pct = 0
-    try:
-        load = os.getloadavg()[0]
-        cores = os.cpu_count() or 1
-        cpu_pct = min(100, int((load / cores) * 100))
-    except Exception:
-        pass
-
     battery = "AC"
+    charging = False
     try:
-        for cap in Path("/sys/class/power_supply").glob("BAT*/capacity"):
-            battery = cap.read_text().strip() + "%"
-            break
+        for bat_dir in Path("/sys/class/power_supply").glob("BAT*"):
+            cap = bat_dir / "capacity"
+            st = bat_dir / "status"
+            if cap.exists():
+                battery = cap.read_text().strip() + "%"
+                if st.exists():
+                    charging = st.read_text().strip().lower() == "charging"
+                break
     except Exception:
         pass
-
-    return {
-        "cpu": cpu_pct,
-        "ramUsed": ram_used,
-        "ramTotal": ram_total,
-        "ramPct": ram_pct,
-        "battery": battery,
-    }
+    return {"battery": battery, "charging": charging}
 
 
-class MoringOSHost(Gtk.Application):
+def read_real_media():
+    if not shutil.which("playerctl"):
+        return None
+    res = run_quiet(["playerctl", "metadata", "--format", "{{status}}|||{{title}}|||{{artist}}"], timeout=1)
+    if not res or res.returncode != 0 or not res.stdout.strip():
+        return None
+    parts = res.stdout.strip().split("|||")
+    if len(parts) < 2 or parts[0].strip().lower() != "playing":
+        return None
+    title = parts[1].strip() or "Now Playing"
+    artist = parts[2].strip() if len(parts) > 2 and parts[2].strip() else "Media"
+    return {"playing": True, "title": title[:34], "artist": artist[:28]}
+
+
+class MoringStudentOSHost(Gtk.Application):
     def __init__(self):
-        super().__init__(application_id="in.moring.SilkOSHost")
+        super().__init__(application_id="in.moring.StudentOSHost")
         self.webview = None
+        self.prev_state = {}
+        self.last_media_json = None
 
     def do_activate(self):
         win = Gtk.ApplicationWindow(application=self)
         win.set_decorated(False)
         Gtk4LayerShell.init_for_window(win)
         Gtk4LayerShell.set_layer(win, Gtk4LayerShell.Layer.BOTTOM)
-        Gtk4LayerShell.set_namespace(win, "moring-silk-os")
+        Gtk4LayerShell.set_namespace(win, "moring-student-os")
         Gtk4LayerShell.set_exclusive_zone(win, -1)
         Gtk4LayerShell.set_keyboard_mode(win, Gtk4LayerShell.KeyboardMode.ON_DEMAND)
-
         for edge in (
             Gtk4LayerShell.Edge.TOP,
             Gtk4LayerShell.Edge.BOTTOM,
@@ -112,9 +144,8 @@ class MoringOSHost(Gtk.Application):
         settings.set_allow_file_access_from_file_urls(True)
         settings.set_allow_universal_access_from_file_urls(True)
 
-        # Solid dark backing prevents VirtualBox repaint smear/trails
         rgba = Gdk.RGBA()
-        rgba.parse("#080712")
+        rgba.parse("#000000")
         wv.set_background_color(rgba)
         wv.connect("context-menu", lambda *args: True)
         wv.connect("load-changed", self.on_loaded)
@@ -124,23 +155,51 @@ class MoringOSHost(Gtk.Application):
         self.webview = wv
         win.present()
 
-        GLib.timeout_add(2000, self.push_stats)
+        GLib.timeout_add(3000, self.push_stats)
+        GLib.timeout_add(1500, self.push_media)
 
     def on_loaded(self, wv, event):
         if event == WebKit.LoadEvent.FINISHED:
             if IS_VM:
-                # Auto-disable heavy CSS blur on software VMs for 60fps smoothness
                 eval_js(wv, "document.documentElement.style.setProperty('--blur', '0px');")
+            eval_js(wv, NATIVE_HOOK_JS)
             self.push_stats()
+            self.push_media()
 
     def push_stats(self):
         if self.webview:
-            payload = json.dumps(read_real_stats())
-            eval_js(self.webview, f"window.__MORING_STATS__ = {payload};")
+            eval_js(self.webview, f"window.__MORING_STATS__ = {json.dumps(read_real_stats())};")
+        return True
+
+    def push_media(self):
+        if self.webview:
+            media = read_real_media()
+            serialized = json.dumps(media)
+            if serialized != self.last_media_json:
+                self.last_media_json = serialized
+                eval_js(self.webview, f"window.onMoringMediaUpdate && window.onMoringMediaUpdate({serialized});")
         return True
 
     def launch_cmd(self, cmd):
-        subprocess.Popen(cmd, start_new_session=True)
+        subprocess.Popen(cmd, start_new_session=True, stderr=subprocess.DEVNULL)
+
+    def apply_hardware_diff(self, st):
+        prev = self.prev_state
+        if "volume" in st and st.get("volume") != prev.get("volume"):
+            vol = max(0, min(100, int(st["volume"])))
+            if shutil.which("wpctl"):
+                self.launch_cmd(["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", f"{vol}%"])
+        if "brightness" in st and st.get("brightness") != prev.get("brightness"):
+            bri = max(15, min(100, int(st["brightness"])))
+            if shutil.which("brightnessctl"):
+                self.launch_cmd(["brightnessctl", "set", f"{bri}%"])
+        if "wifi" in st and st.get("wifi") != prev.get("wifi"):
+            if shutil.which("nmcli"):
+                self.launch_cmd(["nmcli", "radio", "wifi", "on" if st["wifi"] else "off"])
+        if "bluetooth" in st and st.get("bluetooth") != prev.get("bluetooth"):
+            if shutil.which("bluetoothctl"):
+                self.launch_cmd(["bluetoothctl", "power", "on" if st["bluetooth"] else "off"])
+        self.prev_state = dict(st)
 
     def on_message(self, manager, js_value):
         try:
@@ -153,15 +212,10 @@ class MoringOSHost(Gtk.Application):
         if action == "launchApp":
             app_id = msg.get("appId", "")
             cmd_map = {
-                "browser": ["chromium-browser"],
-                "files": ["thunar"],
-                "phone": ["kdeconnect-app"],
+                "chrome": ["chromium-browser"],
                 "gemini": ["chromium-browser", "--app=https://gemini.google.com"],
-                "store": ["chromium-browser", "--app=https://flathub.org"],
-                "windows": [
-                    "bash", "-c",
-                    "flatpak info com.usebottles.bottles >/dev/null 2>&1 || (flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo && flatpak install -y --user flathub com.usebottles.bottles); flatpak run com.usebottles.bottles"
-                ],
+                "whatsapp": ["chromium-browser", "--app=https://web.whatsapp.com"],
+                "files": ["thunar"],
             }
             if app_id in cmd_map:
                 self.launch_cmd(cmd_map[app_id])
@@ -173,18 +227,23 @@ class MoringOSHost(Gtk.Application):
                 STATE_FILE.write_text(json.dumps(st, indent=2))
             except Exception:
                 pass
-            if "volume" in st:
-                vol = max(0, min(100, int(st["volume"])))
-                subprocess.Popen(["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", f"{vol}%"], stderr=subprocess.DEVNULL)
+            self.apply_hardware_diff(st)
 
+        elif action == "screenshot":
+            if shutil.which("grim"):
+                pic_dir = Path.home() / "Pictures"
+                pic_dir.mkdir(parents=True, exist_ok=True)
+                fname = pic_dir / f"moring-shot-{datetime.now().strftime('%Y%m%d-%H%M%S')}.png"
+                self.launch_cmd(["grim", str(fname)])
+
+        elif action == "mediaToggle" and shutil.which("playerctl"):
+            self.launch_cmd(["playerctl", "play-pause"])
+        elif action == "mediaNext" and shutil.which("playerctl"):
+            self.launch_cmd(["playerctl", "next"])
         elif action == "checkUpdate":
-            self.launch_cmd(["foot", "-e", "bash", "-c", "sudo bootc upgrade && echo 'Done! Press Enter...' && read"])
-        elif action == "reboot":
-            self.launch_cmd(["systemctl", "reboot"])
-        elif action == "poweroff":
-            self.launch_cmd(["systemctl", "poweroff"])
+            self.launch_cmd(["foot", "-e", "bash", "-c", "sudo bootc upgrade && echo 'Update complete! Press Enter...' && read"])
 
 
 if __name__ == "__main__":
-    app = MoringOSHost()
+    app = MoringStudentOSHost()
     app.run(None)

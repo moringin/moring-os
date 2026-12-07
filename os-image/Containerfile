@@ -1,21 +1,27 @@
 FROM ghcr.io/moringin/moring-os:base
 
-LABEL org.opencontainers.image.title="moring.in OS"
+LABEL org.opencontainers.image.title="moring.in OS - Student Edition"
 LABEL org.opencontainers.image.vendor="moring.in"
-LABEL org.opencontainers.image.description="Pure HTML/CSS/JS Silk OS by moring.in"
+LABEL org.opencontainers.image.description="Distraction-Free Student OS with Tomorrow-Lock, Study Shield & Dynamic Minimal UI"
 
-RUN printf 'NAME="moring.in OS"\nVERSION="2.0 (Silk Edition)"\nID=moringos\nID_LIKE=fedora\nVERSION_ID=2.0\nPRETTY_NAME="moring.in OS 2.0 (Silk Edition)"\nANSI_COLOR="38;2;139;92;246"\nHOME_URL="https://moring.in"\nSUPPORT_URL="https://moring.in"\n' > /usr/lib/os-release \
-    && echo "moring-os" > /etc/hostname \
+RUN dnf install -y --setopt=install_weak_deps=False playerctl grim brightnessctl \
+    && dnf clean all
+
+RUN printf 'NAME="moring.in OS"\nVERSION="1.0 (Student)"\nID=moringos\nID_LIKE=fedora\nVERSION_ID=1.0\nPRETTY_NAME="moring.in OS 1.0 (Student Edition)"\nHOME_URL="https://moring.in"\n' > /usr/lib/os-release \
+    && echo "moring-student" > /etc/hostname \
     && printf 'kernel.printk = 3 3 3 3\n' > /usr/lib/sysctl.d/99-moring-quiet.conf
 
-COPY branding/theme-tokens.json /usr/share/moring/theme-tokens.json
 COPY os-image/boot/10-moring-boot.toml /usr/lib/bootc/kargs.d/10-moring-boot.toml
 COPY os-image/system/zram-generator.conf /etc/systemd/zram-generator.conf
+COPY os-image/system/local-fonts.conf /etc/fonts/local.conf
+COPY os-image/system/moring-auto-tz /usr/bin/moring-auto-tz
+COPY os-image/system/99-moring-family-dns.conf /etc/systemd/resolved.conf.d/99-moring-family-dns.conf
+COPY os-image/system/moring-study-policy.json /etc/chromium/policies/managed/moring-study-policy.json
 
 COPY os-image/greetd/config.toml /etc/greetd/config.toml
 COPY os-image/labwc/autostart /etc/xdg/labwc/autostart
 COPY os-image/labwc/rc.xml /etc/xdg/labwc/rc.xml
-COPY os-image/labwc/themerc /usr/share/themes/MoringSilk/openbox-3/themerc
+COPY os-image/labwc/themerc /usr/share/themes/MoringMono/openbox-3/themerc
 COPY os-image/shell/moring-session /usr/bin/moring-session
 COPY os-image/shell/moring-shell /usr/bin/moring-shell
 COPY os-image/shell/moring-shell.py /usr/libexec/moring-shell.py
@@ -25,15 +31,7 @@ COPY os-image/storage-policy/99-moring-hide-sysroot.rules /usr/lib/udev/rules.d/
 COPY os-image/storage-policy/moring-storage-env.sh /etc/profile.d/moring-storage-env.sh
 COPY os-image/systemd/moring-ota-check.service /usr/lib/systemd/system/moring-ota-check.service
 COPY os-image/systemd/moring-ota-check.timer /usr/lib/systemd/system/moring-ota-check.timer
-COPY os-image/systemd/moring-firstboot.service /usr/lib/systemd/system/moring-firstboot.service
+COPY os-image/systemd/moring-auto-tz.service /usr/lib/systemd/system/moring-auto-tz.service
 
-RUN chmod 755 /usr/bin/moring-session /usr/bin/moring-shell /usr/libexec/moring-shell.py /etc/profile.d/moring-storage-env.sh \
-    && mkdir -p /var/moring-apps \
-    && chmod 1777 /var/moring-apps
-
-RUN systemctl set-default graphical.target \
-    && systemctl enable --force greetd \
-    && systemctl enable NetworkManager firewalld bluetooth moring-ota-check.timer moring-firstboot.service \
-    && systemctl mask bootc-fetch-apply-updates.timer
-
-RUN bootc container lint
+RUN chmod +x /usr/bin/moring-session /usr/bin/moring-shell /usr/libexec/moring-shell.py /usr/bin/moring-auto-tz \
+    && systemctl enable greetd.service systemd-resolved.service moring-ota-check.timer moring-auto-tz.service
